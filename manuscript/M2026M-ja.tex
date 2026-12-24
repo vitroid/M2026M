@@ -5,6 +5,7 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{array}
+\usepackage{tabularx}
 \usepackage{xcolor}
 \usepackage{xurl}
 \usepackage[numbers,sort&compress]{natbib}
@@ -50,7 +51,7 @@
 
 一方で、水素（$\mathrm{H_2}$）と水（$\mathrm{H_2O}$）の系を高圧下へ進めると、孤立ケージを持たない充満氷（filled ice）相が現れる。実験的には $200$--$250\,\mathrm{MPa}$ 付近で sII 水素ハイドレートが液相水と水素流体から生成し~\cite{Dyadin1999,Mao2002,Lokshin2004,Efimchenko2011}、その小ケージ（$5^{12}$）には平均約 $1$ 個、大ケージ（$5^{12}6^4$）には平均 $2$--$4$ 個の水素分子が多重占有される~\cite{Lokshin2004}。さらに圧力を $350$--$400\,\mathrm{MPa}$ 程度まで高めると、sII は一次元のらせんチャンネルが貫通する $C_0$ 相（空の骨格は氷 XVII と呼ばれる、空間群 $P3_2$）へ転移する~\cite{Efimchenko2011,Strobel2016,delRosso2016}。なお、より高圧側では充満氷 II（$C_1$ 相）などが形成されるが、本研究では $C_0$ 相までの圧力領域を対象とする。
 
-高圧水素ハイドレートについては、これまで実験・理論の両面から数多くの研究が行われてきた~\cite{Dyadin1999,Mao2002,Lokshin2004,Efimchenko2011,Strobel2016,delRosso2016,Hakim2010}。特に Hakim ら~\cite{Hakim2010} は、氷 II や氷 $\mathrm{I_c}$ 骨格を持つ充満氷 $C_1$・$C_2$ 相に対し、離散サイトに基づく拡張 vdWP 理論とモンテカルロ計算によって相挙動を解析している。しかし、我々の知る限り、連続的ならせんチャンネルを持つ $C_0$ 相までを同一の vdWP 型統計力学理論に組み込んだ定式化は存在せず、さらに水リッチ側境界からガスリッチ側境界にわたる sII 相および $C_0$ 相の単相組成幅（非化学量論的安定領域）を明示した相図は、実験・理論のいずれにおいても報告されていない。
+高圧水素ハイドレートについては、これまで実験・理論の両面から数多くの研究が行われてきた~\cite{Dyadin1999,Mao2002,Lokshin2004,Efimchenko2011,Strobel2016,delRosso2016,Hakim2010}。特に Hakim ら~\cite{Hakim2010} は、氷 II や氷 $\mathrm{I_c}$ 骨格を持つ充満氷 $C_1$・$C_2$ 相に対し、離散サイトに基づく拡張 vdWP 理論とモンテカルロ計算によって相挙動を解析している。また、近年の高圧水和物・充満氷の理論研究では、密度汎関数理論（DFT）による第一原理計算が広く用いられているが~\cite{Teeratchanan2015}、その多くは固定された化学量論比に対する絶対零度（$0\,\mathrm{K}$）の静的エンタルピー評価や調和近似に留まる。有限温度（$250$--$300\,\mathrm{K}$）で連続的に変化するゲスト占有数と多体非調和分布を取り込んだ相図を第一原理分子動力学や熱力学積分で直接網羅するには莫大な計算コストを要する。一方、我々の知る限り、連続的ならせんチャンネルを持つ $C_0$ 相までを同一の vdWP 型統計力学理論に組み込んだ定式化は存在せず、さらに水リッチ側境界からガスリッチ側境界にわたる sII 相および $C_0$ 相の単相組成幅（非化学量論的安定領域）を明示した相図は、実験・理論のいずれにおいても報告されていない。
 
 $C_0$ 相のらせんチャンネルは軸方向に無限に連続しており、隣り合うゲスト分子の間に閉じたケージ壁が存在しない。そのため、ゲスト間相互作用はチャンネル全体にわたる強相関の多体問題となり、零次元ケージごとの独立な占有確率の積へ分解する従来の vdWP 理論を適用することができない。一次元系でゲスト分子が互いにすれ違えない（単一ファイル配列をとる）場合、統計力学における転送行列法を用いれば、原理的に任意の長さのチャンネルの分配関数を厳密かつ高速に計算できる。しかし、実在の氷 XVII チャンネルは 3 次元のらせん溝を持ち、かつ高圧下では水素分子が次近接分子やそれ以遠とも Lennard-Jones（LJ）相互作用を及ぼすため、単純な 1 次元最近接モデルだけでは定量的予測に不十分である。また、計算手法の信頼性を確認する上では、1 つの定式化だけでなく数学的構造の異なる 2 つの独立な解法を相互検証し、さらに独立なシミュレーション手法と照合することが重要である。
 
@@ -220,19 +221,29 @@ $275.0\,\mathrm{K}$ の $P$--$x$ 相図で $C_0$ と競合させる sII ハイ�
   \centering
   \caption{1 次元周期チャンネル（$c = 6.05\,\text{\AA}$, $\sigma = 2.96\,\text{\AA}$）における手法 A・手法 B・解析解および GCMC/TI 参照値の比較。括弧内は手法 B のスライス数 $N_{\mathrm{slice}}$ と状態数を示す。}
   \label{tab:1d_val}
-  \footnotesize
-  \resizebox{\textwidth}{!}{%
-  \begin{tabular}{@{}lllll@{}}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\textwidth}{@{}
+    >{\raggedright\arraybackslash}p{2.9cm}
+    >{\raggedright\arraybackslash}p{4.1cm}
+    >{\raggedright\arraybackslash}p{3.1cm}
+    >{\raggedright\arraybackslash}p{2.7cm}
+    >{\raggedright\arraybackslash}X @{}}
     \toprule
-    テストケース & 厳密解 / GCMC・TI 参照 & 手法 A ($\beta\Pi_{\mathrm{1D}}$ [$\text{\AA}^{-1}$]) & 手法 B ($\beta\Pi_{\mathrm{1D}}$ [$\text{\AA}^{-1}$]) & 備考 \\
+    テストケース & 厳密解 / GCMC・TI 参照 & 手法 A\newline ($\beta\Pi_{\mathrm{1D}}$ [$\text{\AA}^{-1}$]) & 手法 B\newline ($\beta\Pi_{\mathrm{1D}}$ [$\text{\AA}^{-1}$]) & 備考 \\
     \midrule
-    理想気体 ($\zeta_{\mathrm{1D}} = 0.25$) & $0.25000000$ & $0.25000000$（誤差 $0$） & $0.24805104$（$96$, $0.78\%$） & B は単一占有により $O(h_z)$ 収束 \\
-    Tonks 剛体棒 ($\zeta_{\mathrm{1D}} = 1.2$) & $0.38450235$ & $0.38450235$（$N_z=128$, $5.8 \times 10^{-16}$） & $0.38434798$（$48$, 24 状態, $0.040\%$） & A は解析的サブセル積分で機械精度到達 \\
-    周期理想気体 ($V_0 = 1.2$) & $0.27874512$ & $0.27876303$（$N_z=64$, $6.4 \times 10^{-5}$） & $0.27316404$（$64$, $2.0\%$） & A は厳密に $O(N_z^{-2})$ 収束 \\
-    周期 LJ NN ($r_{\mathrm{cut}} = 1.5\sigma$, $\zeta_{\mathrm{1D}} = 0.6$) & TI: $0.30186 \pm 0.00105$ / GCMC: $\rho_{\mathrm{1D}} = 0.16218 \pm 0.00038$ & $0.301464$（$\rho_{\mathrm{1D}} = 0.161995$） & $0.301474$（$32$, 90 状態） & A・B の相対差 $3.24 \times 10^{-5}$ \\
-    周期 LJ NNN ($r_{\mathrm{cut}} = 2.5\sigma$, $\zeta_{\mathrm{1D}} = 3.5$) & TI: $0.68312 \pm 0.00183$ / GCMC: $\rho_{\mathrm{1D}} = 0.24214 \pm 0.00099$ & NN: $0.681347$, +線形: $0.682155$, +Mayer: $0.682161$ & $0.682009$（$24$, 385 状態） & 線形補正で差が $4.54$ 分の $1$（Mayer: $4.36$ 分の $1$） \\
+    理想気体\newline ($\zeta_{\mathrm{1D}} = 0.25$) & $0.25000000$ & $0.25000000$\newline (誤差 $0$) & $0.24805104$\newline ($96$, $0.78\%$) & B は単一占有により $O(h_z)$ 収束 \\
+    \addlinespace[3pt]
+    Tonks 剛体棒\newline ($\zeta_{\mathrm{1D}} = 1.2$) & $0.38450235$ & $0.38450235$\newline ($N_z=128$, $5.8 \times 10^{-16}$) & $0.38434798$\newline ($48$, 24 状態, $0.040\%$) & A は解析的サブセル積分で機械精度到達 \\
+    \addlinespace[3pt]
+    周期理想気体\newline ($V_0 = 1.2$) & $0.27874512$ & $0.27876303$\newline ($N_z=64$, $6.4 \times 10^{-5}$) & $0.27316404$\newline ($64$, $2.0\%$) & A は厳密に $O(N_z^{-2})$ 収束 \\
+    \addlinespace[3pt]
+    周期 LJ NN\newline ($r_{\mathrm{cut}} = 1.5\sigma$, $\zeta_{\mathrm{1D}} = 0.6$) & TI: $0.30186 \pm 0.00105$\newline GCMC: $\rho_{\mathrm{1D}} = 0.16218 \pm 0.00038$ & $0.301464$\newline ($\rho_{\mathrm{1D}} = 0.161995$) & $0.301474$\newline ($32$, 90 状態) & A・B の相対差\newline $3.24 \times 10^{-5}$ \\
+    \addlinespace[3pt]
+    周期 LJ NNN\newline ($r_{\mathrm{cut}} = 2.5\sigma$, $\zeta_{\mathrm{1D}} = 3.5$) & TI: $0.68312 \pm 0.00183$\newline GCMC: $\rho_{\mathrm{1D}} = 0.24214 \pm 0.00099$ & NN: $0.681347$\newline +線形: $0.682155$\newline +Mayer: $0.682161$ & $0.682009$\newline ($24$, 385 状態) & 線形補正で差が $4.54$ 分の $1$\newline (Mayer: $4.36$ 分の $1$) \\
     \bottomrule
-  \end{tabular}}
+  \end{tabularx}
 \end{table}
 
 理想気体と Tonks 剛体棒では、手法 A は解析的テール積分と部分区間積分により機械精度（理想気体で誤差 $0$、Tonks 剛体棒 $N_z = 128$ で相対誤差 $5.77 \times 10^{-16}$）で厳密解を再現した。周期的な余弦ポテンシャルを持つ理想気体では、$z' = z$ の Heaviside 段差に由来して $N_z$ を 2 倍にするごとに誤差が正確に $4.00$ 分の $1$ になる $O(N_z^{-2})$ の収束が確認された。一方、手法 B は 1 スライスに最大 1 分子という仮定のため理想気体では $O(h_z)$ の偏りを持つが、剛体芯を持つ LJ 系では同じスライスに 2 分子が共存しないため精度が大きく向上する。最近接相互作用のみが働く $r_{\mathrm{cut}} = 1.5\sigma$ の条件では、手法 A と手法 B（$N_{\mathrm{slice}} = 32$, 90 状態）は相対差 $3.24 \times 10^{-5}$ で一致し、両者の線密度は独立な GCMC の標準誤差の $0.5$ 倍以内に収まった。さらに次近接相互作用が効く $r_{\mathrm{cut}} = 2.5\sigma$ の条件では、手法 A に 1 次 NNN 補正を加えることで手法 B（385 状態）との差が線形補正で $4.54$ 分の $1$、Mayer 型補正で $4.36$ 分の $1$ に縮小し、手法 B 自体も TI の $0.61\,\mathrm{SE}$ 以内、GCMC の $1.69\,\mathrm{SE}$ 以内で一致した。また、有限差分 $d(\beta \Pi_{\mathrm{1D}}) / d(\ln \zeta_{\mathrm{1D}})$ と固有ベクトル由来の $\rho_{\mathrm{1D}}$ の一致は、手法 A・手法 B の双方で相対誤差 $10^{-7}$ 未満であった。
@@ -253,11 +264,20 @@ $T = 273.15\,\mathrm{K}$ の基準 $C_0$ 格子（Henry 定数 $K_H = 6.1489\,\t
   \centering
   \caption{$T = 273.15\,\mathrm{K}$ の基準 $C_0$ 格子における水素占有に伴う水化学ポテンシャル低下量 $\Delta\mu_w^{\mathrm{occ}}$ [kJ/mol]、化学量論比 $r$、および平均動径位置 $\langle r_\perp \rangle$ [\AA] の比較。$P$ は Leachman 状態方程式~\cite{Leachman2009} から換算した実圧力、手法 B の括弧内は \code{1c}（単一重心）、\code{1b}（1 体ボルツマン平均）、\code{3sub}（副状態 3 分割）を表す。}
   \label{tab:3d_val}
-  \footnotesize
-  \resizebox{\textwidth}{!}{%
+  \small
+  \setlength{\tabcolsep}{2pt}
+  \renewcommand{\arraystretch}{1.12}
   \begin{tabular}{@{}rrrrrrrrr@{}}
     \toprule
-    $f$ [MPa] & $P$ [MPa] & A-3D ($\Delta\mu_w^{\mathrm{occ}}$) & A-3D+NNN ($\Delta\mu_w^{\mathrm{occ}}$) & B-3D (\code{1c}) & B-3D (\code{1b}) & B-3D (\code{3sub}) & $r$ (A-3D / GCMC) & $\langle r_\perp \rangle$ [\AA] (A-3D / GCMC) \\
+    \begin{tabular}[c]{@{}r@{}}$f$\\{}[MPa]\end{tabular} &
+    \begin{tabular}[c]{@{}r@{}}$P$\\{}[MPa]\end{tabular} &
+    \begin{tabular}[c]{@{}r@{}}A-3D\\($\Delta\mu_w^{\mathrm{occ}}$)\end{tabular} &
+    \begin{tabular}[c]{@{}r@{}}A-3D+NNN\\($\Delta\mu_w^{\mathrm{occ}}$)\end{tabular} &
+    \begin{tabular}[c]{@{}r@{}}B-3D\\(\code{1c})\end{tabular} &
+    \begin{tabular}[c]{@{}r@{}}B-3D\\(\code{1b})\end{tabular} &
+    \begin{tabular}[c]{@{}r@{}}B-3D\\(\code{3sub})\end{tabular} &
+    \begin{tabular}[c]{@{}r@{}}$r$\\(A-3D / GCMC)\end{tabular} &
+    \begin{tabular}[c]{@{}r@{}}$\langle r_\perp \rangle$ [\AA]\\(A-3D / GCMC)\end{tabular} \\
     \midrule
     10 & 9.4 & $-0.0363$ & $-0.0363$ & $-0.0362$ & $-0.0363$ & $-0.0363$ & $0.0155$ / --- & $0.967$ / --- \\
     50 & 38.8 & $-0.1631$ & $-0.1631$ & $-0.1628$ & $-0.1631$ & $-0.1630$ & $0.0632$ / $0.0638 \pm 0.0010$ & $0.971$ / $0.970$ \\
@@ -267,7 +287,7 @@ $T = 273.15\,\mathrm{K}$ の基準 $C_0$ 格子（Henry 定数 $K_H = 6.1489\,\t
     2000 & 285.1 & $-1.7123$ & $-1.7177$ & $-1.6858$ & $-1.7121$ & $-1.7059$ & $0.3023$ / $0.3080 \pm 0.0017$ & $1.019$ / $1.016$ \\
     5000 & 381.7 & $-2.3843$ & $-2.3935$ & $-2.3342$ & $-2.3814$ & $-2.3721$ & $0.3419$ / $0.3388 \pm 0.0025$ & $1.040$ / $1.036$ \\
     \bottomrule
-  \end{tabular}}
+  \end{tabular}
 \end{table}
 
 $f = 2000\,\mathrm{MPa}$（実圧力約 $285\,\mathrm{MPa}$）において、独立な 3D GCMC-TI が与えた基準値は $\Delta\mu_w^{\mathrm{occ}} = -1.7191 \pm 0.0153\,\mathrm{kJ/mol}$ であった。手法 A-3D（+NNN Mayer 補正）は $-1.7177\,\mathrm{kJ/mol}$（差 $0.0014\,\mathrm{kJ/mol}$、標準誤差の $0.09$ 倍）、手法 B-3D（\code{1b}）は $-1.7121\,\mathrm{kJ/mol}$（$0.46\,\mathrm{SE}$）、手法 B-3D（\code{3sub}、16,020 状態）は $-1.7059\,\mathrm{kJ/mol}$（$0.86\,\mathrm{SE}$）で一致した。一方、単一重心近似 \code{1c} は $-1.6858\,\mathrm{kJ/mol}$ に留まり、高圧ほど系統的な過小評価を示した。これは、フガシティの上昇とともに水素分子が軸方向の空間を稼ぐため、らせん溝の外壁側へ移動する「動径方向移動」が生じるからである。実際、$273.15\,\mathrm{K}$ の $f = 10$--$5000\,\mathrm{MPa}$（実圧力約 $9.5$--$382\,\mathrm{MPa}$）では $\langle r_\perp \rangle$ が $0.967\,\text{\AA}$ から $1.040\,\text{\AA}$ へ $+0.073\,\text{\AA}$ 増加し（GCMC でも $0.970$ から $1.036\,\text{\AA}$ へ増加）、$275.0\,\mathrm{K}$ の高フガシティ範囲（$f = 1$--$620{,}613\,\mathrm{MPa}$、実圧力 $P = 1.0$--$1050\,\mathrm{MPa}$）では $0.9658\,\text{\AA}$ から $1.1633\,\text{\AA}$ へ $+0.1976\,\text{\AA}$（約 $0.198\,\text{\AA}$）増加した。
@@ -292,22 +312,33 @@ $f = 2000\,\mathrm{MPa}$（実圧力約 $285\,\mathrm{MPa}$）において、独
   \centering
   \caption{$T = 275.0\,\mathrm{K}$ の $P$--$x$ 相図における三相不変点とモデル感度解析のまとめ。$\Delta h_0^{C_0} = 1.49\,\mathrm{kJ/mol}$, $K_0 = 9.0\,\mathrm{GPa}$ を基準とし、比較行にのみ変更条件を記す。}
   \label{tab:inv_275}
-  \footnotesize
-  \resizebox{\textwidth}{!}{%
-  \begin{tabular}{@{}lrrrl@{}}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\textwidth}{@{}
+    >{\raggedright\arraybackslash}p{4.1cm}
+    >{\raggedleft\arraybackslash}p{2.3cm}
+    >{\raggedleft\arraybackslash}p{2.9cm}
+    >{\raggedleft\arraybackslash}p{3.0cm}
+    >{\raggedright\arraybackslash}X @{}}
     \toprule
-    モデル条件 & $L_w + \mathrm{sII} + F$ [MPa] & $\mathrm{sII} + C_0 + F$ [MPa] & $C_0 + L_w + \mathrm{sII}$ [MPa] & 備考 \\
+    モデル条件 & $L_w + \mathrm{sII} + F$\newline [MPa] & $\mathrm{sII} + C_0 + F$\newline [MPa] & $C_0 + L_w + \mathrm{sII}$\newline [MPa] & 備考 \\
     \midrule
-    \textbf{基準}（収縮 sII + 基準 $C_0$, A-3D+NNN） & \textbf{244.8} ($x_{\mathrm{sII}} = 0.207$) & \textbf{540.3} ($x: 0.247 \to 0.279$) & \textbf{551.5} ($x: 0, 0.245, 0.276$) & $\mathrm{sII} + C_0$ 共存幅 $11.2\,\mathrm{MPa}$ \\
-    手法 B-3D（\code{1b}, 基準 $C_0$） & $244.8$ & $549.8$（$+1.74\%$） & $560.3$（$+1.58\%$） & A・B の一致は $1.8\%$ 以内 \\
+    \textbf{基準}（収縮 sII + 基準 $C_0$, A-3D+NNN） & \textbf{244.8}\newline ($x_{\mathrm{sII}} = 0.207$) & \textbf{540.3}\newline ($x$: $0.247$--$0.279$) & \textbf{551.5}\newline ($x$: $0$, $0.245$, $0.276$) & $\mathrm{sII} + C_0$ 共存幅\newline $11.2\,\mathrm{MPa}$ \\
+    \addlinespace[2pt]
+    手法 B-3D（\code{1b}, 基準 $C_0$） & $244.8$ & $549.8$\newline ($+1.74\%$) & $560.3$\newline ($+1.58\%$) & A・B の一致は\newline $1.8\%$ 以内 \\
+    \addlinespace[2pt]
     膨張 $C_0$ 格子（$a=6.33\,\text{\AA}$） & $244.8$ & $601.0$ & $622.0$ & 共存幅 $21.0\,\mathrm{MPa}$ \\
-    未収縮 sII（$v_0 = 23.04\,\mathrm{cm^3/mol}$） & 出現せず & 出現せず & （$L_w + C_0 + F$: $480.0$） & sII は $L_w$ より最小 $+0.0924\,\mathrm{kJ/mol}$ 不利 \\
-    非圧縮骨格（$K_0 = \infty$） & 出現せず & 出現せず & （$L_w + C_0 + F$: $584.5$） & 骨格圧縮性が両ハイドレートを安定化 \\
+    \addlinespace[2pt]
+    未収縮 sII\newline ($v_0 = 23.04\,\mathrm{cm^3/mol}$) & 出現せず & 出現せず & ($L_w + C_0 + F$:\newline $480.0$) & sII は $L_w$ より最小\newline $+0.0924\,\mathrm{kJ/mol}$ 不利 \\
+    \addlinespace[2pt]
+    非圧縮骨格（$K_0 = \infty$） & 出現せず & 出現せず & ($L_w + C_0 + F$:\newline $584.5$) & 骨格圧縮性が両ハイドレートを安定化 \\
+    \addlinespace[2pt]
     $\Delta\mu_0^{C_0} - \Delta\mu_0^{\mathrm{sII}} = +0.40\,\mathrm{kJ/mol}$ & $244.8$ & $440.4$ & $448.4$ & 勾配約 $335\,\mathrm{MPa/(kJ/mol)}$ \\
     $\Delta\mu_0^{C_0} - \Delta\mu_0^{\mathrm{sII}} = +0.70\,\mathrm{kJ/mol}$ & $244.8$ & $541.6$ & $552.8$ & 基準（$+0.696\,\mathrm{kJ/mol}$）と整合 \\
     $\Delta\mu_0^{C_0} - \Delta\mu_0^{\mathrm{sII}} = +1.00\,\mathrm{kJ/mol}$ & $244.8$ & $641.5$ & $654.6$ & 線形に高圧側へ移動 \\
     \bottomrule
-  \end{tabular}}
+  \end{tabularx}
 \end{table}
 
 基準計算の $\mathrm{sII} + C_0 + F$ 不変点（$540.3\,\mathrm{MPa}$）では水素モル分率が $x = 0.247$（$r = 0.328$）から $x = 0.279$（$r = 0.386$）へ不連続に増加し、$C_0 + L_w + \mathrm{sII}$ 不変点（$551.5\,\mathrm{MPa}$）までのあいだに幅 $11.2\,\mathrm{MPa}$ の $\mathrm{sII} + C_0$ 二相共存領域（$\Delta x \approx +0.031$）が形成される。また、手法 A-3D（+NNN）と手法 B-3D（\code{1b}）は $\mathrm{sII} + C_0 + F$ で $1.74\%$、$C_0 + L_w + \mathrm{sII}$ で $1.58\%$ 以内で一致した。sII 安定域（$244.8$--$540.3\,\mathrm{MPa}$）における平均ケージ占有数は $\langle n_{12} \rangle = 0.98$--$1.00$、$\langle n_{16} \rangle = 2.48$--$3.58$ であり、化学量論比は $r = 0.261$--$0.328$ である。一方、$C_0$ の化学量論比は転移圧 $540.3\,\mathrm{MPa}$ の $r = 0.386$ から $1000\,\mathrm{MPa}$ の $r = 0.458$ へ増加し、膨張 $C_0$ 格子では $0.420$ から $0.481$ へ達する。
@@ -330,8 +361,10 @@ $f = 2000\,\mathrm{MPa}$（実圧力約 $285\,\mathrm{MPa}$）において、独
   \centering
   \caption{$250.0$--$300.0\,\mathrm{K}$ の代表温度における氷 $\mathrm{I_h}$ 融解圧 $P_{\mathrm{melt}}$ および主要三相不変点圧力（$\Delta\mu_0^{C_0} = 1.58\,\mathrm{kJ/mol}$, $\Delta h_0^{C_0} = 1.49\,\mathrm{kJ/mol}$, 手法 A-3D+NNN）。}
   \label{tab:pt_250_300}
-  \footnotesize
-  \begin{tabular}{@{}rrl@{}}
+  \small
+  \setlength{\tabcolsep}{5pt}
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabularx}{\textwidth}{@{} r r >{\raggedright\arraybackslash}X @{}}
     \toprule
     $T$ [K] & $P_{\mathrm{melt}}(\mathrm{I_h}\text{--}L_w)$ [MPa] & 主な三相不変点 [MPa] \\
     \midrule
@@ -344,7 +377,7 @@ $f = 2000\,\mathrm{MPa}$（実圧力約 $285\,\mathrm{MPa}$）において、独
     $285.0$ & --- & $L_w+C_0+F$: $561.1$ \\
     $300.0$ & --- & $L_w+C_0+F$: $689.9$ \\
     \bottomrule
-  \end{tabular}
+  \end{tabularx}
 \end{table}
 
 $250.0$--$300.0\,\mathrm{K}$ の領域には 2 つの四重点が現れた。低温側の $Q_1$（$\mathrm{I_h} + L_w + \mathrm{sII} + F$）は $263.6\,\mathrm{K}$・$103.3\,\mathrm{MPa}$ に位置し、氷 $\mathrm{I_h}$ が融解して液相水へ切り替わることで sII 解離曲線の勾配が急増する。高温側の $Q_2$（$L_w + \mathrm{sII} + C_0 + F$）は $283.6\,\mathrm{K}$・$549.2\,\mathrm{MPa}$ に位置し、これが本モデルにおける sII の高温安定上限となる。$250.0\,\mathrm{K}$ で幅 $44.3\,\mathrm{MPa}$ あった $\mathrm{sII} + C_0$ 二相共存帯は、昇温に伴って狭まり $Q_2$ で消失する。$Q_2$ より高温側では sII が現れず、液相水から $C_0$ への直接転移（$285.0\,\mathrm{K}$ の $561.1\,\mathrm{MPa}$ から $300.0\,\mathrm{K}$ の $689.9\,\mathrm{MPa}$）が進行する。
@@ -362,24 +395,32 @@ $250.0$--$300.0\,\mathrm{K}$ の領域には 2 つの四重点が現れた。低
   \centering
   \caption{計算速度および手法 A-3D 格子収束性のベンチマーク（同一 Python / NumPy 環境）。}
   \label{tab:bench}
-  \footnotesize
-  \resizebox{\textwidth}{!}{%
-  \begin{tabular}{@{}lllr@{}}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\textwidth}{@{}
+    >{\raggedright\arraybackslash}p{4.3cm}
+    >{\raggedright\arraybackslash}p{3.6cm}
+    >{\raggedright\arraybackslash}X
+    >{\raggedleft\arraybackslash}p{3.1cm} @{}}
     \toprule
     条件・対象 & 手法（状態数） & 主な出力 / 収束差 & 計算時間 \\
     \midrule
-    1D LJ NN（$r_{\mathrm{cut}}=1.5\sigma$） & 手法 A / 手法 B（90） & $\beta\Pi_{\mathrm{1D}}$ の相対差 $3.24 \times 10^{-5}$ & $15.1\,\mathrm{ms}$ / $3.1\,\mathrm{ms}$ \\
-    1D LJ NN（1 点、$r$ のみ） & 1D GCMC & $\rho_{\mathrm{1D}} = 0.16218 \pm 0.00038\,\text{\AA}^{-1}$ & $4.89\,\mathrm{s}$ \\
-    1D LJ NNN（$r_{\mathrm{cut}}=2.5\sigma$） & 手法 A / 手法 B（385） & NNN 線形補正で差を $4.54$ 分の $1$ に縮小 & $11.9\,\mathrm{ms}$ / $4.7\,\mathrm{ms}$ \\
-    1D LJ NNN（1 点、$r$ のみ） & 1D GCMC & $\rho_{\mathrm{1D}} = 0.24214 \pm 0.00099\,\text{\AA}^{-1}$ & $4.99\,\mathrm{s}$ \\
-    3D 基準 $C_0$ 収束（$275.0\,\mathrm{K}, f=20{,}000\,\mathrm{MPa}, P\approx 551\,\mathrm{MPa}$） & A-3D（165 / $N_z=6, h_{xy}=0.30$） & $\Delta\mu_w^{\mathrm{occ}} = -3.559209\,\mathrm{kJ/mol}$ & $0.62\,\mathrm{s}$ \\
-    3D 基準 $C_0$ 収束（$275.0\,\mathrm{K}, f=20{,}000\,\mathrm{MPa}, P\approx 551\,\mathrm{MPa}$） & A-3D（312 / $N_z=8, h_{xy}=0.25$） & $\Delta\mu_w^{\mathrm{occ}} = -3.558652\,\mathrm{kJ/mol}$（基準） & $3.84\,\mathrm{s}$ \\
-    3D 基準 $C_0$ 収束（$275.0\,\mathrm{K}, f=20{,}000\,\mathrm{MPa}, P\approx 551\,\mathrm{MPa}$） & A-3D（711 / $N_z=12, h_{xy}=0.20$） & $\Delta\mu_w^{\mathrm{occ}} = -3.558558\,\mathrm{kJ/mol}$（差 $0.0026\%$） & $43.69\,\mathrm{s}$ \\
-    3D 基準 $C_0$ 比較（$275.0\,\mathrm{K}, f=20{,}000\,\mathrm{MPa}, P\approx 551\,\mathrm{MPa}$） & A-3D（312） / B-3D \code{1b}（25,350） & 自由エネルギー・$r$ を同時に取得 & $4.08\,\mathrm{s}$ / $0.96\,\mathrm{s}$ \\
-    3D 基準 $C_0$ 比較（$275.0\,\mathrm{K}, f=20{,}000\,\mathrm{MPa}, P\approx 551\,\mathrm{MPa}$） & 3D GCMC（1 点, 20 万歩, $r$ のみ） & $r = 0.3884 \pm 0.0040$（採択率 $0.42\%$） & $9.87\,\mathrm{s}$（TI 12 点推定約 $118.4\,\mathrm{s}$） \\
-    10 新規温度バッチ（$250.0$--$300.0\,\mathrm{K}$） & sII + 36 点 A-3D + 端点検証（6 並列） & 全 11 温度の $P$--$T$--$r$ 相図データ & $587.3\,\mathrm{s}$ \\
+    1D LJ NN ($r_{\mathrm{cut}}=1.5\sigma$) & 手法 A / 手法 B (90) & $\beta\Pi_{\mathrm{1D}}$ の相対差 $3.24 \times 10^{-5}$ & $15.1\,\mathrm{ms}$ / $3.1\,\mathrm{ms}$ \\
+    1D LJ NN (1 点、$r$ のみ) & 1D GCMC & $\rho_{\mathrm{1D}} = 0.16218 \pm 0.00038\,\text{\AA}^{-1}$ & $4.89\,\mathrm{s}$ \\
+    1D LJ NNN ($r_{\mathrm{cut}}=2.5\sigma$) & 手法 A / 手法 B (385) & NNN 線形補正で差を $4.54$ 分の $1$ に縮小 & $11.9\,\mathrm{ms}$ / $4.7\,\mathrm{ms}$ \\
+    1D LJ NNN (1 点、$r$ のみ) & 1D GCMC & $\rho_{\mathrm{1D}} = 0.24214 \pm 0.00099\,\text{\AA}^{-1}$ & $4.99\,\mathrm{s}$ \\
+    \addlinespace[2pt]
+    3D 基準 $C_0$ 収束 ($275.0\,\mathrm{K}$)\newline $f=20{,}000, P\approx 551\,\mathrm{MPa}$ & A-3D (165)\newline ($N_z=6, h_{xy}=0.30$) & $\Delta\mu_w^{\mathrm{occ}} = -3.559209\,\mathrm{kJ/mol}$ & $0.62\,\mathrm{s}$ \\
+    3D 基準 $C_0$ 収束 ($275.0\,\mathrm{K}$)\newline $f=20{,}000, P\approx 551\,\mathrm{MPa}$ & A-3D (312)\newline ($N_z=8, h_{xy}=0.25$) & $\Delta\mu_w^{\mathrm{occ}} = -3.558652\,\mathrm{kJ/mol}$\newline (基準) & $3.84\,\mathrm{s}$ \\
+    3D 基準 $C_0$ 収束 ($275.0\,\mathrm{K}$)\newline $f=20{,}000, P\approx 551\,\mathrm{MPa}$ & A-3D (711)\newline ($N_z=12, h_{xy}=0.20$) & $\Delta\mu_w^{\mathrm{occ}} = -3.558558\,\mathrm{kJ/mol}$\newline (差 $0.0026\%$) & $43.69\,\mathrm{s}$ \\
+    \addlinespace[2pt]
+    3D 基準 $C_0$ 比較 ($275.0\,\mathrm{K}$)\newline $f=20{,}000, P\approx 551\,\mathrm{MPa}$ & A-3D (312) /\newline B-3D \code{1b} (25,350) & 自由エネルギー・$r$ を同時に取得 & $4.08\,\mathrm{s}$ / $0.96\,\mathrm{s}$ \\
+    3D 基準 $C_0$ 比較 ($275.0\,\mathrm{K}$)\newline $f=20{,}000, P\approx 551\,\mathrm{MPa}$ & 3D GCMC\newline (1 点, 20 万歩, $r$ のみ) & $r = 0.3884 \pm 0.0040$\newline (採択率 $0.42\%$) & $9.87\,\mathrm{s}$\newline (TI 12 点推定約 $118.4\,\mathrm{s}$) \\
+    \addlinespace[2pt]
+    10 新規温度バッチ\newline ($250.0$--$300.0\,\mathrm{K}$) & sII + 36 点 A-3D +\newline 端点検証 (6 並列) & 全 11 温度の $P$--$T$--$r$ 相図データ & $587.3\,\mathrm{s}$ \\
     \bottomrule
-  \end{tabular}}
+  \end{tabularx}
 \end{table}
 
 %======================================================================
@@ -396,19 +437,29 @@ $250.0$--$300.0\,\mathrm{K}$ の領域には 2 つの四重点が現れた。低
   \centering
   \caption{$T = 275.0\,\mathrm{K}$ における主要物理量の計算値と実験値の比較。}
   \label{tab:exp_cmp}
-  \footnotesize
-  \resizebox{\textwidth}{!}{%
-  \begin{tabular}{@{}lllll@{}}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\textwidth}{@{}
+    >{\raggedright\arraybackslash}p{3.0cm}
+    >{\raggedright\arraybackslash}p{3.7cm}
+    >{\raggedright\arraybackslash}p{3.8cm}
+    >{\raggedright\arraybackslash}p{2.5cm}
+    >{\raggedright\arraybackslash}X @{}}
     \toprule
     観測量 & 既報実験値 & 基準 $C_0$ 格子 & 膨張 $C_0$ 格子 & 評価 \\
     \midrule
-    $L_w + \mathrm{sII} + F$ 圧力（$273$--$275\,\mathrm{K}$） & 約 $200$--$250\,\mathrm{MPa}$~\cite{Dyadin1999,Mao2002,Lokshin2004,Efimchenko2011} & $244.8\,\mathrm{MPa}$ & $244.8\,\mathrm{MPa}$ & 実験範囲内で定量的に一致 \\
-    sII ケージ占有数・$r$ & $\langle n_{12}\rangle \approx 1.0$, $\langle n_{16}\rangle = 2$--$4$, $r = 0.235$--$0.353$~\cite{Lokshin2004} & $\langle n_{12}\rangle = 0.98$--$1.00$, $\langle n_{16}\rangle = 2.48$--$3.58$, $r = 0.261$--$0.328$ & $r = 0.261$--$0.336$ & sII 安定域全体で定量的に一致 \\
-    $\mathrm{sII} \to C_0$ 転移圧 & 約 $350$--$400\,\mathrm{MPa}$~\cite{Efimchenko2011,Strobel2016,delRosso2016} & $540.3\,\mathrm{MPa}$（$\Delta\mu_0^{C_0-\mathrm{sII}}=+0.70$）, $440.4\,\mathrm{MPa}$（$+0.40$） & $601.0\,\mathrm{MPa}$ & 基準値で $+140$--$190\,\mathrm{MPa}$ 高圧側 \\
-    $C_0$ 化学量論比 $r$ & 公称理想上限 $r \le 0.50$~\cite{Strobel2016,delRosso2016} & $0.386$--$0.458$（$540$--$1000\,\mathrm{MPa}$） & $0.420$--$0.481$（$601$--$1000\,\mathrm{MPa}$） & 理想上限 $0.50$ 未満で整合 \\
-    $\mathrm{sII} + C_0$ 共存圧力幅 & 未分解（過剰水素条件が中心） & $11.2\,\mathrm{MPa}$（$\Delta x = +0.031$） & $21.0\,\mathrm{MPa}$ & 検証可能な予測 \\
+    $L_w + \mathrm{sII} + F$ 圧力\newline ($273$--$275\,\mathrm{K}$) & 約 $200$--$250\,\mathrm{MPa}$~\cite{Dyadin1999,Mao2002,Lokshin2004,Efimchenko2011} & $244.8\,\mathrm{MPa}$ & $244.8\,\mathrm{MPa}$ & 実験範囲内で定量的に一致 \\
+    \addlinespace[3pt]
+    sII ケージ占有数・$r$ & $\langle n_{12}\rangle \approx 1.0$, $\langle n_{16}\rangle = 2$--$4$\newline $r = 0.235$--$0.353$~\cite{Lokshin2004} & $\langle n_{12}\rangle = 0.98$--$1.00$, $\langle n_{16}\rangle = 2.48$--$3.58$\newline $r = 0.261$--$0.328$ & $r = 0.261$--$0.336$ & sII 安定域全体で定量的に一致 \\
+    \addlinespace[3pt]
+    $\mathrm{sII} \to C_0$ 転移圧 & 約 $350$--$400\,\mathrm{MPa}$~\cite{Efimchenko2011,Strobel2016,delRosso2016} & $540.3\,\mathrm{MPa}$ ($\Delta\mu_0^{C_0-\mathrm{sII}}=+0.70$)\newline $440.4\,\mathrm{MPa}$ ($+0.40$) & $601.0\,\mathrm{MPa}$ & 基準値で $+140$--$190\,\mathrm{MPa}$ 高圧側 \\
+    \addlinespace[3pt]
+    $C_0$ 化学量論比 $r$ & 公称理想上限 $r \le 0.50$~\cite{Strobel2016,delRosso2016} & $0.386$--$0.458$\newline ($540$--$1000\,\mathrm{MPa}$) & $0.420$--$0.481$\newline ($601$--$1000\,\mathrm{MPa}$) & 理想上限 $0.50$ 未満で整合 \\
+    \addlinespace[3pt]
+    $\mathrm{sII} + C_0$ 共存圧力幅 & 未分解\newline (過剰水素条件が中心) & $11.2\,\mathrm{MPa}$\newline ($\Delta x = +0.031$) & $21.0\,\mathrm{MPa}$ & 検証可能な予測 \\
     \bottomrule
-  \end{tabular}}
+  \end{tabularx}
 \end{table}
 
 $L_w + \mathrm{sII} + F$ の解離圧 $244.8\,\mathrm{MPa}$ および sII 安定域全体の小ケージ・大ケージ占有数は、自己整合的なモル体積 $v_0 = 22.15\,\mathrm{cm^3/mol}$ を採用することで、実験値を定量的に再現した。これは、多重占有を伴う原子レベル 0 次元ケージ計算の有効性を裏付ける結果である。
@@ -419,10 +470,12 @@ $C_0$ 相の水素組成比については、理想上限 $r = 0.50$（水 2 個
 
 さらに、$250.0$--$300.0\,\mathrm{K}$ の $P$--$T$ 相図（図~\ref{fig:ptx_250_300}）は、零次元ケージ型 sII と一次元チャンネル型 $C_0$ の熱的安定性の違いを明確に示す。低温域の $Q_1$（$263.6\,\mathrm{K}$, $103.3\,\mathrm{MPa}$）で氷 $\mathrm{I_h}$ の融解に伴う解離曲線の折れ曲がりが生じる一方、上側四重点 $Q_2$（$283.6\,\mathrm{K}$, $549.2\,\mathrm{MPa}$）より高温では、多体充填による $C_0$ のエントロピー・体積優位が勝ち、sII を経ずに液相水から直接 $C_0$ へ転移する。既報実験では $L_w + \mathrm{sII} + C_0 + F$ 不変点が $274$--$280\,\mathrm{K}$・$350$--$360\,\mathrm{MPa}$ 付近に報告されており~\cite{Efimchenko2011,Strobel2016}、本モデルの転移温度 $Q_2$（$283.6\,\mathrm{K}$）は数 K 以内の近傍にある一方、転移圧には前述の約 $0.4$--$0.5\,\mathrm{kJ/mol}$ に相当する高圧側オフセットが共通に現れている。ただし、$\mathrm{sII} + C_0 + F$ 境界の傾き $dP/dT$ は $\Delta h_0^{C_0}$ の値に強く依存する（$1.00$--$2.00\,\mathrm{kJ/mol}$ の範囲で $+0.68$ から $+1.87\,\mathrm{MPa/K}$ まで変化）。したがって、転移温度 $Q_2$ の定量的確定にも、空骨格参照値および量子核効果の精密化が直結する。
 
-\subsection{2 つの転送行列法の相補性と数値的限界}
+\subsection{2 つの転送行列法の相補性、計算効率、および数値的限界}
 \label{sec:disc_comp}
 
 本研究で構築した手法 A（連続大等圧転送演算子）と手法 B（枝刈りマイクロスライス転送行列）は、互いに補い合う性質を持つ。手法 A は連続軸座標と横断面座標を直接結合し、高圧下での動径方向移動を歪みなく表現できるため、$f = 400{,}000\,\mathrm{MPa}$（$275.0\,\mathrm{K}$ で実圧力 $P \approx 980\,\mathrm{MPa}$）という極高フガシティ領域でも独立な 3D GCMC と $0.26\,\mathrm{SE}$ 以内で一致する高い精度を維持した。これに対して手法 B の \code{1b} 近似は、1 体ボルツマン平均の動径位置を使うため極高圧でわずかなずれ（$-2.17\,\mathrm{SE}$）を示すものの、有限距離の多隣接相互作用を切断なく厳密に扱えるという強みがある。さらに 1 次元の最近接・次近接ベンチマークでは、手法 B は数ミリ秒で完了する高速な検証ツールとして機能した。
+
+計算効率の観点では、古典統計力学に基づく \code{vdwp} 枠組み（零次元ケージ積分と一次元転送行列法 \code{vdwp.channel} の統合）は、既存の数値手法に対して桁違いの高速性を持つ。表~\ref{tab:bench} に示したとおり、氷 XVII チャンネルの 1 条件あたりの占有自由エネルギーおよび占有率は、手法 B-3D（\code{1b}）で $0.96\,\mathrm{s}$、手法 A-3D で $3.84$--$4.08\,\mathrm{s}$ で算出でき、同一ポテンシャル上の 3D GCMC-TI（12 点推定約 $118.4\,\mathrm{s}$）と比べて $29$--$123$ 倍高速である。しかも転送行列法には統計ノイズがなく、GCMC の挿入採択率が $8.7 \times 10^{-4}$ まで低下する高圧域（$P \approx 980\,\mathrm{MPa}$）でも計算時間が変化しない。この高速性により、$250.0$--$300.0\,\mathrm{K}$ の全 $11$ 温度・$5$--$1000\,\mathrm{MPa}$ にわたる 3 次元 $(r, T, P)$ 立体相図とモデル感度解析の全体が、通常の計算機の CPU 6 並列で合計 $587.3\,\mathrm{s}$（$9$ 分 $48$ 秒）で完結した。これに対し、近年の高圧水和物研究で主流となっている DFT 計算は、電子状態や固定組成での $0\,\mathrm{K}$ 構造安定性の評価には強力であるものの~\cite{Teeratchanan2015}、単位胞あたり $136$ 水分子を含む sII や複数周期の $C_0$ スーパーセルを対象に、有限温度で連続的に変化する非化学量論的組成と多体自由エネルギーを第一原理分子動力学や熱力学積分で直接掃引するには、桁違いの計算機資源が必要となる。したがって、DFT や機械学習ポテンシャルで空骨格の参照エネルギー（$\Delta\mu_0, \Delta h_0$）や高精度な分子間ポテンシャルを構築し、それらを \code{vdwp} へ入力して有限温度の $(P, T, x)$ 相図と感度幅を数分で網羅するという相補的ワークフローが実用的である。
 
 ただし、両手法には共通の適用限界がある。第 1 に、単一ファイル配列の成立が前提である。氷 XVII 中の水素分子では横断面最大幅 $1.91$--$2.16\,\text{\AA} < \sigma_{\mathrm{HH}} = 2.958\,\text{\AA}$ によりこの条件が満たされるが、ゲスト分子どうしがすれ違えるほど太いチャンネルや非常に小さなゲスト分子にはそのまま適用できない。第 2 に、本研究では氷 XVII の格子を剛体として固定した。しかし表~\ref{tab:inv_275} が示すように、基準 $C_0$ 格子（$a = 6.177\,\text{\AA}$）から膨張 $C_0$ 格子（$a = 6.33\,\text{\AA}$）への格子膨張は $\mathrm{sII} \to C_0$ 転移圧を約 $61\,\mathrm{MPa}$ 変化させたため、高圧下でのゲスト誘起格子変形や異方圧縮率の取り込みは重要な課題である。第 3 に、水素分子は軽量であるため、$275\,\mathrm{K}$ でも零次元ケージおよび狭い一次元チャンネル内で量子核効果が大きくなりうる。これを定量化するには、sII と $C_0$ の双方を同じ精度の量子補正（Feynman--Hibbs 有効ポテンシャルや 2 次元横方向量子準位など）で統一して再計算する必要がある。
 
@@ -433,7 +486,7 @@ $C_0$ 相の水素組成比については、理想上限 $r = 0.50$（水 2 個
 
 本研究では、連続的な一次元チャンネル型ハイドレートにおける古典的ゲスト占有自由エネルギーを厳密に評価する 2 つの独立した転送行列法（連続大等圧転送演算子法および枝刈りマイクロスライス転送行列法）を定式化し、\code{vdwp.channel} モジュールとして実装した。両手法は 1 次元解析解および独立な 1D/3D GCMC・熱力学積分と高い精度で一致し、特に氷 XVII の $3_2$ らせんチャンネルにおいて、水素分子の単一ファイル配列と高圧下での外壁側への動径方向移動（$+0.198\,\text{\AA}$）を捉えることができた。
 
-これらの 1 次元占有自由エネルギーと多重占有対応の零次元 sII ケージ計算を単一の大ポテンシャル凸包上で統合することで、$275.0\,\mathrm{K}$ における $P$--$x$ 相図および $250.0$--$300.0\,\mathrm{K}$ の $P$--$T$ 相図・3 次元 $(r, T, P)$ 立体相図を構築した。本計算は $L_w + \mathrm{sII} + F$ 転移圧（$275.0\,\mathrm{K}$ で $244.8\,\mathrm{MPa}$）と sII ケージ占有数を実験と定量的に再現し、氷 $\mathrm{I_h} + L_w + \mathrm{sII} + F$（$Q_1$: $263.6\,\mathrm{K}$, $103.3\,\mathrm{MPa}$）と $L_w + \mathrm{sII} + C_0 + F$（$Q_2$: $283.6\,\mathrm{K}$, $549.2\,\mathrm{MPa}$）の 2 つの四重点を同定した。両転送行列法は $250.0$, $275.0$, $300.0\,\mathrm{K}$ の全不変点圧力で $1.91\%$ 以内の整合を示した。一方、$\mathrm{sII} \to C_0$ 転移圧は基準パラメータで実験より $140$--$190\,\mathrm{MPa}$ 高圧側に現れ、空の $C_0$ 参照自由エネルギーに対して約 $335\,\mathrm{MPa/(kJ/mol)}$ の感度、その温度勾配 $dP/dT$ は $\Delta h_0^{C_0}$ に対して $+0.68$--$+1.87\,\mathrm{MPa/K}$ の感度を持つことが明らかになった。
+これらの 1 次元占有自由エネルギーと多重占有対応の零次元 sII ケージ計算を単一の大ポテンシャル凸包上で統合することで、$275.0\,\mathrm{K}$ における $P$--$x$ 相図および $250.0$--$300.0\,\mathrm{K}$ の $P$--$T$ 相図・3 次元 $(r, T, P)$ 立体相図を構築した。本枠組みは 1 条件あたり $1$--$4\,\mathrm{s}$ 程度で雑音なく占有自由エネルギーを算出でき、全 $11$ 温度にわたる 3 次元 $(r, T, P)$ 相図の計算を CPU 6 並列で $10$ 分未満（$587.3\,\mathrm{s}$）で完了する高い計算効率を示した。本計算は $L_w + \mathrm{sII} + F$ 転移圧（$275.0\,\mathrm{K}$ で $244.8\,\mathrm{MPa}$）と sII ケージ占有数を実験と定量的に再現し、氷 $\mathrm{I_h} + L_w + \mathrm{sII} + F$（$Q_1$: $263.6\,\mathrm{K}$, $103.3\,\mathrm{MPa}$）と $L_w + \mathrm{sII} + C_0 + F$（$Q_2$: $283.6\,\mathrm{K}$, $549.2\,\mathrm{MPa}$）の 2 つの四重点を同定した。両転送行列法は $250.0$, $275.0$, $300.0\,\mathrm{K}$ の全不変点圧力で $1.91\%$ 以内の整合を示した。一方、$\mathrm{sII} \to C_0$ 転移圧は基準パラメータで実験より $140$--$190\,\mathrm{MPa}$ 高圧側に現れ、空の $C_0$ 参照自由エネルギーに対して約 $335\,\mathrm{MPa/(kJ/mol)}$ の感度、その温度勾配 $dP/dT$ は $\Delta h_0^{C_0}$ に対して $+0.68$--$+1.87\,\mathrm{MPa/K}$ の感度を持つことが明らかになった。
 
 今後の課題としては、第一に零次元ケージ（sII）と一次元チャンネル（$C_0$）を同時に扱う水素の量子核効果の導入、第二に水素の四重極子相互作用やプロトン無秩序・異方格子弾性を取り入れた $\mathrm{sII} \to C_0$ 転移圧の精密化、そして第三に $C_1$ 相（充満氷 II）までを含めた高圧相図への拡張が挙げられる。
 
