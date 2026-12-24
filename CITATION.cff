@@ -11,6 +11,7 @@ authors:
   - family-names: "Matsumoto"
     given-names: "Masakazu"
     email: "vitroid@gmail.com"
+    orcid: "https://orcid.org/0000-0002-6799-6813"
     affiliation: "Research Institute for Interdisciplinary Science, Okayama University, 3-1-1 Tsushima-naka, Kita-ku, Okayama 700-8530, Japan"
 repository-code: "https://github.com/vitroid/M2026M"
 url: "https://github.com/vitroid/M2026M"
@@ -44,6 +45,7 @@ preferred-citation:
   authors:
     - family-names: "Matsumoto"
       given-names: "Masakazu"
+      orcid: "https://orcid.org/0000-0002-6799-6813"
       affiliation: "Research Institute for Interdisciplinary Science, Okayama University"
   title: "Transfer-Matrix Formulation of One-Dimensional Channel Occupancy Free Energy and the 250-300 K H2-H2O Pressure-Temperature-Composition Phase Diagram"
   year: 2026
