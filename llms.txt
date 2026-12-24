@@ -1,0 +1,36 @@
+# M2026M: Transfer-Matrix Formulation of 1D Channel Occupancy Free Energy and the 250–300 K H2–H2O Phase Diagram
+
+> Two independent transfer-matrix solvers (continuous grand-isobaric operator and pruned micro-slice matrix) implemented in `vdwp.channel` and coupled with 0D sII multi-occupancy to map the 250–300 K H2–H2O P–T–x phase diagram.
+
+- **Authors**: Masakazu Matsumoto (2026)
+- **Preprint / Article**: Manuscript in preparation (Japanese LaTeX/PDF: `manuscript/M2026M-ja.pdf`)
+- **Canonical Repository**: https://github.com/vitroid/M2026M
+- **Pinned Companion Library**: https://github.com/vitroid/vdwp (`vdwp.channel` / `vdwp.cage` v0.3.1, commit `7eedccda1727553af1dfe7535202dd26f906d3d3`)
+- **Permanent Archive (ISO/IEC 18670 SWHID)**: Pending v1.0 release archival on Software Heritage
+- **License**: Dual — MIT (code, tests, structured metadata) / CC-BY-4.0 (manuscripts, figures, datasets, prose)
+- **Source-of-Truth Rule**: Prefer executable code, `tests/test_claims.py`, and `claims.yaml` over prose summaries. Always inspect `claims.yaml` (`non_claims`) before citing or extrapolating.
+
+## Primary Machine-Readable Files
+
+- [AGENTS.md](AGENTS.md): Entry point for AI agents — source-of-truth hierarchy, verification commands, assumptions, non-claims, and extension hooks.
+- [claims.yaml](claims.yaml): Structured physical/mathematical assumptions (`A1`–`A6`), model provenance, quantitative claims (`C1`–`C6`) with invariants and tolerances, and explicit `non_claims` (`NC1`–`NC5`).
+- [EXPLORATION.md](EXPLORATION.md): Dead ends, abandoned approaches, numerical pitfalls, grid-convergence and speed benchmarks, and adversarial peer-review audit log (`R0`–`R7`).
+- [tests/test_claims.py](tests/test_claims.py): Executable verification suite asserting all quantitative claims, metadata integrity, and code-vs-manuscript synchronization.
+- [CITATION.cff](CITATION.cff): CFF 1.2.0 citation metadata.
+- [codemeta.json](codemeta.json): CodeMeta 3.0 JSON-LD metadata for scholarly indexers and search engines.
+
+## Human-Readable Renderings
+
+- [README.md](README.md): Overview, quick-start reproduction commands, and artifact map.
+- Manuscript: `manuscript/M2026M-ja.pdf`, `manuscript/M2026M-ja.tex`, `manuscript/channel-f-ja.md`
+- Companion tutorial: `manuscript/transfer-matrix-guide-ja.md`
+
+## Key Verified Claims & Scope Boundaries
+
+- **Core Claims**: (C1) 1D analytical/GCMC benchmarks (ideal gas exact, Tonks `5.77e-16`, LJ NN A-vs-B `3.24e-5`, NNN correction `4.54x` closer); (C2) Ice XVII `3_2` screw symmetry `< 1e-12 AA`, `grid-wrap` spline RMS `1.99e-4 kJ/mol`, single-file span `1.91–2.16 AA < 2.958 AA`; (C3) A-3D (+NNN Mayer) matches 3D GCMC-TI at `273.15 K, f=2000 MPa (P≈285 MPa)` to `0.0014 kJ/mol (0.09 SE)` and 3D GCMC at `f=400,000 MPa (P≈980 MPa)` to `+0.26 SE`, capturing `+0.198 AA` outward radial breathing; (C4) unified `275.0 K` hull (`dh0_ice_C0 = 1.49 kJ/mol`) gives `Lw+sII+F = 244.8`, `sII+C0+F = 540.3`, `C0+Lw+sII = 551.5 MPa` (A-3D vs B-3D `<= 1.74%`, Gibbs–Duhem error `7.19e-10`); (C5) SIS ±2 SE shift `<= 2.05 MPa`, `r_cut` tail `<= 0.137%`, empty-C0 offset slope `335 MPa/(kJ/mol)`; (C6) `250–300 K` P–T–r phase diagram with `Q1` (`263.63 K, 103.28 MPa`) and `Q2` (`283.59 K, 549.24 MPa`), A-3D vs B-3D `<= 1.91%`.
+- **Explicit Non-Claims (Do NOT extrapolate)**: No H2 nuclear quantum effects (`NC1`); no H2 quadrupole, proton-disorder electrostatics, or host lattice relaxation (`NC2`); no high-pressure ices III/V/VI or C1/C2 phases (`NC3`); empty-C0 reference is not fitted to experimental `350–400 MPa` (`NC4`); single-file assumption does not apply to wider channels where guests pass each other (`NC5`).
+- **Verification Command**: `uv run python -m unittest discover -s tests -v`
+
+## Preferred Citation
+
+Masakazu Matsumoto, "Transfer-Matrix Formulation of One-Dimensional Channel Occupancy Free Energy and the 250–300 K H2–H2O Pressure–Temperature–Composition Phase Diagram" (2026). Repository: https://github.com/vitroid/M2026M

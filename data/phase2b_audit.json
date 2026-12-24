@@ -1,0 +1,138 @@
+{
+  "temperature_k": 275.0,
+  "critique_a1_gibbs_duhem": {
+    "max_rel_err_before_nn_r": 0.005726759524186807,
+    "max_rel_err_after_gd_r": 7.185180410008518e-10,
+    "gcmc_comparison": [
+      {
+        "fugacity_MPa": 10000.0,
+        "r_nn": 0.36564780160641125,
+        "r_gd_nnn": 0.36775624712984506,
+        "gcmc_r": 0.3620629166666913,
+        "gcmc_r_se": 0.0024282244734269132,
+        "z_score_nn": 1.476340008492145,
+        "z_score_gd_nnn": 2.3446475090990373
+      },
+      {
+        "fugacity_MPa": 100000.0,
+        "r_nn": 0.4256679176305605,
+        "r_gd_nnn": 0.42780956733633746,
+        "gcmc_r": 0.4283422222221394,
+        "gcmc_r_se": 0.0022652089823159824,
+        "z_score_nn": -1.1805994998504137,
+        "z_score_gd_nnn": -0.23514602403587462
+      },
+      {
+        "fugacity_MPa": 400000.0,
+        "r_nn": 0.45288473270785573,
+        "r_gd_nnn": 0.45513200562178496,
+        "gcmc_r": 0.45386972222216215,
+        "gcmc_r_se": 0.004839840605893473,
+        "z_score_nn": -0.2035169325838956,
+        "z_score_gd_nnn": 0.2608109444938595
+      }
+    ]
+  },
+  "critique_a2_sii_sis_propagation": {
+    "invariants": {
+      "Lw+sII+F": {
+        "base_MPa": 244.79470252990723,
+        "f_minus_2se_MPa": 243.16224098205566,
+        "f_plus_2se_MPa": 246.44970893859863,
+        "max_abs_shift_MPa": 1.6550064086914062
+      },
+      "sII+C0+F": {
+        "base_MPa": 540.3466939926147,
+        "f_minus_2se_MPa": 542.4016427993774,
+        "f_plus_2se_MPa": 538.3986139297485,
+        "max_abs_shift_MPa": 2.0549488067626953
+      },
+      "C0+Lw+sII": {
+        "base_MPa": 551.5369081497192,
+        "f_minus_2se_MPa": 553.5297346115112,
+        "f_plus_2se_MPa": 549.6334886550903,
+        "max_abs_shift_MPa": 1.9928264617919922
+      }
+    },
+    "max_abs_shift_MPa": 2.0549488067626953
+  },
+  "critique_a3_c0_rcut_sensitivity": [
+    {
+      "fugacity_MPa": 2000.0,
+      "dmu_2p5sigma_kj_mol": -1.7160092529305173,
+      "dmu_3p5sigma_kj_mol": -1.7183558353131498,
+      "diff_kj_mol": -0.0023465823826325227,
+      "rel_diff_pct": 0.13674648773747247,
+      "r_2p5sigma": 0.3014898505452674,
+      "r_3p5sigma": 0.30159425338756635
+    },
+    {
+      "fugacity_MPa": 20000.0,
+      "dmu_2p5sigma_kj_mol": -3.5586522417301447,
+      "dmu_3p5sigma_kj_mol": -3.562000770875854,
+      "diff_kj_mol": -0.003348529145709378,
+      "rel_diff_pct": 0.09409543046783889,
+      "r_2p5sigma": 0.38646023362429394,
+      "r_3p5sigma": 0.38651314271804943
+    }
+  ],
+  "dmu0_slope_mpa_per_kj_mol": 335.19920508066815,
+  "sii_occupancy_window_c0te": {
+    "P_lo_MPa": 244.79470252990723,
+    "n12_lo": 0.9785894787140932,
+    "n16_lo": 2.475786030703242,
+    "r_lo": 0.26076264636067226,
+    "P_hi_MPa": 540.3466939926147,
+    "n12_hi": 1.0008140197051523,
+    "n16_hi": 3.577981328389774,
+    "r_hi": 0.32821231575294574
+  },
+  "c0_stoichiometry_window": {
+    "c0te_r_at_transition": 0.3863261280772486,
+    "c0te_r_at_1000MPa": 0.4577533639250805,
+    "ice17_exp_r_at_transition": 0.4203106164096666,
+    "ice17_exp_r_at_1000MPa": 0.4807330188070835
+  },
+  "experiment_comparison": [
+    {
+      "observable": "Lw + sII + F pressure (273-275 K)",
+      "experiment": "~200-250 MPa",
+      "exp_sources": "Dyadin et al. (1999); Mao et al. (2002); Lokshin et al. (2004); Efimchenko et al. (2011)",
+      "model_c0te": "244.8 MPa",
+      "model_ice17_exp": "244.8 MPa",
+      "assessment": "Quantitative match within experimental range (self-consistent exp_h2_sii v0=22.15 cm^3/mol)."
+    },
+    {
+      "observable": "sII cage occupancies & stoichiometry r",
+      "experiment": "<n12> ~ 1.0, <n16> = 2-4, r = 0.235-0.353",
+      "exp_sources": "Lokshin et al., Phys. Rev. Lett. 93, 125503 (2004)",
+      "model_c0te": "<n12>=0.98-1.00, <n16>=2.48-3.58, r=0.261-0.328",
+      "model_ice17_exp": "r=0.261-0.336",
+      "assessment": "Quantitative match across the entire sII stability window (245-540 MPa)."
+    },
+    {
+      "observable": "sII -> C0 transition pressure",
+      "experiment": "~350-400 MPa (0.35-0.40 GPa)",
+      "exp_sources": "Efimchenko et al. (2011); Strobel et al., JACS 138, 13786 (2016); del Rosso et al., Nat. Commun. 7, 13394 (2016)",
+      "model_c0te": "540.3 MPa (dmu0_C0-sII=+0.70 kJ/mol); 440.4 MPa (+0.40 kJ/mol)",
+      "model_ice17_exp": "601.0 MPa",
+      "assessment": "Overestimates by +140-190 MPa at baseline dmu0_C0=1.58 kJ/mol; linear sensitivity slope is ~335 MPa/(kJ/mol), so an offset of ~-0.4 to -0.5 kJ/mol (from empty-C0 reference, H2 quadrupole, or ZPE) accounts for the gap."
+    },
+    {
+      "observable": "C0 stoichiometry r = H2/H2O",
+      "experiment": "nominal ideal 2:1 (r <= 0.50)",
+      "exp_sources": "Strobel et al. (2016); del Rosso et al. (2016)",
+      "model_c0te": "0.386-0.458 (540-1000 MPa)",
+      "model_ice17_exp": "0.420-0.481 (601-1000 MPa)",
+      "assessment": "Consistent below ideal 0.50 limit; approaches 0.45-0.48 at 1 GPa via outward helical breathing."
+    },
+    {
+      "observable": "sII + C0 two-phase coexistence width",
+      "experiment": "not yet resolved (excess-H2 focus)",
+      "exp_sources": "Prediction from present unified grand-potential hull",
+      "model_c0te": "11.2 MPa (dx = +0.031)",
+      "model_ice17_exp": "21.0 MPa",
+      "assessment": "Testable prediction: finite coexistence band with positive H2 uptake jump from sII to C0."
+    }
+  ]
+}

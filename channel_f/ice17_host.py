@@ -1,0 +1,43 @@
+"""Compatibility shim re-exporting ``vdwp.channel.host``."""
+
+from vdwp.channel.host import (  # noqa: F401
+    H2_MICHELS_EPS_K,
+    H2_MICHELS_EPS_KJ,
+    H2_MICHELS_SIGMA,
+    TIP4PICE_EPSILON_OO,
+    TIP4PICE_SIGMA_OO,
+    ChannelLattice,
+    ChannelPotentialField,
+    TransverseSlice,
+    build_channel_potential_field,
+    build_fine_transverse_slices,
+    coarsen_transverse_slice,
+    exact_henry_integral_per_pitch,
+    fugacity_mpa_to_z3d,
+    lb_water_guest,
+    make_c0te_lattice,
+    make_ice17_exp_lattice,
+    scale_lattice,
+    verify_screw_symmetry,
+)
+
+__all__ = [
+    "TIP4PICE_SIGMA_OO",
+    "TIP4PICE_EPSILON_OO",
+    "H2_MICHELS_SIGMA",
+    "H2_MICHELS_EPS_K",
+    "H2_MICHELS_EPS_KJ",
+    "ChannelLattice",
+    "ChannelPotentialField",
+    "TransverseSlice",
+    "lb_water_guest",
+    "fugacity_mpa_to_z3d",
+    "make_c0te_lattice",
+    "make_ice17_exp_lattice",
+    "scale_lattice",
+    "verify_screw_symmetry",
+    "build_channel_potential_field",
+    "build_fine_transverse_slices",
+    "coarsen_transverse_slice",
+    "exact_henry_integral_per_pitch",
+]

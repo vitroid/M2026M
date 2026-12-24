@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "M2026M"
+version = "1.0.0"
+description = "M2026M: Classical 1D channel occupancy free-energy formulation (dual transfer-matrix solvers + GCMC validation) and 250-300 K H2-H2O P-T-x phase diagrams"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=2.0",
+    "scipy>=1.13",
+    "matplotlib>=3.9",
+    "pyyaml>=6.0",
+    "vdwp[cage]>=0.3.1",
+]
+
+[project.optional-dependencies]
+eos = ["CoolProp>=6.6"]
+
+[tool.uv.sources]
+vdwp = { path = "../vdwp", editable = true }
+
+[tool.setuptools.packages.find]
+include = ["channel_f*"]

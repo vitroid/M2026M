@@ -1,0 +1,264 @@
+# Machine-Readable Scientific Claims & Provenance Specification (Phase 2B Lock-In)
+# Native-First Mode 2: no manuscript prose rendered yet; Phase 2C adds AGENTS.md, llms.txt, CITATION.cff, codemeta.json.
+
+artifact:
+  id: "M2026M"
+  title: "Transfer-Matrix Formulation of 1D Channel Occupancy Free Energy and 250-300 K H2-H2O P-T-x Phase Diagrams"
+  version: "1.0.0"
+  status: "phase2c-packaged"
+  authors:
+    - "Masakazu Matsumoto"
+  repository_url: "https://github.com/vitroid/M2026M"
+  preprint_url: ""
+  dependencies:
+    - name: "vdwp"
+      repository: "https://github.com/vitroid/vdwp"
+      pinned_version: "0.3.1+7eedccd"
+      pinned_commit: "7eedccda1727553af1dfe7535202dd26f906d3d3"
+      role: "0D atomistic cage free-energy integration (vdwp.cage) for sII multi-occupancy, empty-hydrate reference (vdwp.reference), and 1D/quasi-1D channel transfer-matrix & GCMC solvers (vdwp.channel)"
+    - name: "GenIce3"
+      repository: "https://github.com/vitroid/GenIce3"
+      pinned_version: "3.2.0"
+      role: "Source of Ice XVII (C0, P3_2, Z=6) c0te unit-cell coordinates"
+
+assumptions:
+  - id: A1
+    statement: "Classical rigid-host, spherical-guest Hamiltonian with TIP4P/Ice water-oxygen LJ sites and H2_Michels guest LJ sites combined via Lorentz--Berthelot rules; host-guest LJ cutoff R_LJ = 15.0 AA with isotropic continuum LRC."
+    scope: "All M2 and M3 calculations; H2 quadrupole interactions, proton disorder electrostatics, and host lattice vibrations are excluded."
+  - id: A2
+    statement: "Strictly single-file axial ordering holds for H2 inside the Ice XVII (c0te) helical channel, verified by accessible cross-section width < 1.95 AA (< sigma_H2 = 2.958 AA) at w < w_min + 10 k_B T."
+    scope: "Basis for both the continuous grand-isobaric transfer operator (Method A-3D) and the pruned micro-slice transfer matrix (Method B-3D)."
+  - id: A3
+    statement: "Guest-guest pair interactions in C0 use truncated-and-shifted LJ with cutoff r_cut_gg = 2.5 * sigma_H2 (7.395 AA); residual tail error to 3.5 * sigma_H2 is quantified in Audit A3 (< 0.14%)."
+    scope: "M2 and M3 C0 occupancy isotherms (data/m2_ice17_h2_validation.json, data/m3_c0_h2_275K.json)."
+  - id: A4
+    statement: "Phase competition at T = 275.0 K (M3) and across 250.0-300.0 K (M4) uses pure compressible liquid water (L_w, activity a_w = 1) and hexagonal ice Ih (below 273.15 K) as water-rich references, explicitly excluding high-pressure water solidification (Ice III/V/VI) and stopping below the C1 (filled ice II) transition. Rigid host lattices assume zero thermal expansion across 250-300 K and share Delta C_p^{beta-L} with sII."
+    scope: "M3 P-x/P-r (275.0 K) and M4 P-T / 3D (r, T, P) (250.0-300.0 K) phase diagrams across P = 5..1000 MPa."
+  - id: A5
+    statement: "Normal-H2 fugacity uses the NIST Leachman (2009) fundamental Helmholtz EOS; liquid water uses IAPWS-95 (M3 275 K: PT_INPUTS + Tait extrapolation above ~870 MPa; M4 250-300 K: pure compressed liquid via DmassT_INPUTS up to 1538-1853 MPa); solid frameworks (Ih, sII, C0) use Murnaghan compressibility K0 = 9.0 GPa, K' = 4.0."
+    scope: "EOS tables (data/eos_h2_water_275K.json, data/eos_h2_water_250_300K.json) and thermo_h2o.py."
+  - id: A6
+    statement: "Quantum nuclear effects (ZPE / Feynman--Hibbs / 2D transverse subbands) are explicitly deferred to a future joint 0D+1D follow-up study."
+    scope: "Entire Phase 2B artifact."
+
+models:
+  - id: "TIP4P_Ice"
+    description: "Rigid 4-site water model (Abascal et al., J. Chem. Phys. 122, 234511, 2005); oxygen LJ parameters used for neutral H2 host field in C0 and full 4-site charges used in vdwp.cage for CS-II."
+    provenance: "literature"
+    caveat: "Rigid host lattice; TIP4P/Ice phase diagram does not match experimental ice V/VI boundaries exactly."
+    parameters:
+      sigma_oo_aa: 3.1668
+      epsilon_oo_kj_mol: 0.88211
+      r_lj_cutoff_aa: 15.0
+  - id: "H2_Michels"
+    description: "Single-site spherical Lennard-Jones H2 model (Michels et al., Physica 26, 393, 1960)."
+    provenance: "literature"
+    caveat: "No electrostatic quadrupole and no quantum nuclear corrections."
+    parameters:
+      sigma_aa: 2.958
+      epsilon_over_kb_k: 36.7
+      epsilon_kj_mol: 0.3051407780806
+  - id: "H2_EOS_Leachman2009"
+    description: "NIST reference fundamental Helmholtz EOS for normal hydrogen (Leachman et al., J. Phys. Chem. Ref. Data 38, 721, 2009) tabulated via CoolProp 8.1.0."
+    provenance: "literature"
+    caveat: "Cross-checked against all 42 entries of M2026C Leachman table (max rel err 6.384e-16)."
+    parameters:
+      temperature_k: 275.0
+      p_max_mpa: 1200.0
+  - id: "Water_EOS_IAPWS95_Tait"
+    description: "IAPWS-95 liquid water branch via CoolProp (119/152 points) with fitted Tait extrapolation above the metastable limit."
+    provenance: "hybrid"
+    caveat: "Tait fit RMS over 0..650 MPa is 3.94e-3 cm^3/mol; liquid branch continues past experimental Ice VI boundary (660 MPa at 275 K)."
+    parameters:
+      v0_cm3_mol: 18.01639
+      tait_C: 0.120259
+      tait_B_mpa: 230.416
+  - id: "IceXVII_c0te"
+    description: "Filled-ice C0 (Ice XVII, P3_2, Z=6) structure from Teeratchanan (2015) / GenIce3 c0te."
+    provenance: "literature"
+    caveat: "Slightly denser than del Rosso (2016) empty Ice XVII (0.8972 vs 0.8536 g/cm^3); lattice sensitivity explicitly quantified."
+    parameters:
+      a_aa: 6.177
+      c_aa: 6.054
+      v0_cm3_mol: 20.078556
+  - id: "IceXVII_exp_delRosso2016"
+    description: "Experimental empty Ice XVII cell parameters (del Rosso et al., Nat. Commun. 7, 13394, 2016) mapped onto c0te fractional basis."
+    provenance: "literature"
+    caveat: "Used for lattice sensitivity check; wider channel reduces B-3D d_first, requiring n_slices=12 and u_prune=20."
+    parameters:
+      a_aa: 6.33
+      c_aa: 6.06
+      v0_cm3_mol: 21.119553
+  - id: "Empty_sII_exp_vol"
+    description: "Self-consistent CS-II (sII) hydrate lattice contracted to experimental H2-sII molar volume (Lokshin et al., PRL 2004) with SII_PP72 empty-hydrate dmu0."
+    provenance: "hybrid"
+    caveat: "Uncontracted TIP4P/Ice empty sII (v0=23.04 cm^3/mol) misses L_w by +0.0924 kJ/mol at 410 MPa; self-consistent contraction to v0=22.15 cm^3/mol (a=17.0976 AA) restores Lw->sII->C0->F."
+    parameters:
+      a_aa: 17.0976
+      v0_cm3_mol: 22.15
+      dmu0_kj_mol: 0.8838
+  - id: "Empty_C0_baseline"
+    description: "Empty C0 reference chemical potential and enthalpy differences vs ice Ih at T0 = 273.15 K, P = 0."
+    provenance: "chosen_in_regime"
+    caveat: "dmu0 set to 1.58 kJ/mol (+0.696 kJ/mol above SII_PP72, matching M2026F-vop empty-lattice offset ~+0.69 kJ/mol); NOT fitted to the experimental sII->C0 transition pressure. dh0_ice set to 1.49 kJ/mol (SII_PP72.dh0_ice 0.808 + M2026F-vop mW offset +0.68 kJ/mol). Swept across dmu0 offset +0.40/+0.70/+1.00 and dh0_ice 1.00/1.49/2.00 kJ/mol."
+    parameters:
+      dmu0_kj_mol: 1.58
+      dh0_ice_kj_mol: 1.49
+      k0_mpa: 9000.0
+      kp: 4.0
+
+claims:
+  - id: C1
+    title: "Dual 1D transfer-matrix solvers match exact analytical solutions, thermodynamic consistency, and independent 1D GCMC"
+    statement: "For a 1D periodic channel (c=6.05 AA, sigma=2.96 AA), Method A matches exact ideal gas to machine precision and unaligned Tonks hard rods to 5.8e-16 (n_z=128); for periodic LJ NN (r_cut=1.5*sigma), Method A and Method B agree to 3.2e-5 and both lie within 0.5 SE of independent 1D GCMC; for multi-neighbor LJ (r_cut=2.5*sigma), the 1st-order NNN linear correction reduces Method A's discrepancy against Method B by 4.54x (Mayer: 4.36x)."
+    verification_test: "tests/test_claims.py::TestChannelFClaims::test_C1_1d_core_and_nnn"
+    manuscript_ref: "M1 (data/m1_1d_validation.json)"
+    expected_invariants:
+      - metric: "ideal_gas_rel_err_method_a"
+        value: 0.0
+        tolerance: 1.0e-12
+        units: "dimensionless"
+      - metric: "tonks_rel_err_method_a_n128"
+        value: 5.77e-16
+        tolerance: 1.0e-13
+        units: "dimensionless"
+      - metric: "lj_nn_rel_diff_a_vs_b32"
+        value: 3.24e-5
+        tolerance: 1.0e-4
+        units: "dimensionless"
+      - metric: "lj_nnn_error_reduction_factor"
+        value: 4.54
+        tolerance: 0.5
+        units: "ratio"
+
+  - id: C2
+    title: "Ice XVII c0te 3_2 screw symmetry, grid-wrap B-spline accuracy, and single-file channel geometry"
+    statement: "The GenIce3 c0te lattice obeys exact 3_2 screw symmetry (< 1e-12 AA); the effective-distance tricubic B-spline field with mode='grid-wrap' achieves accessible-channel RMS error < 5e-4 kJ/mol (470x better than mode='wrap'); and the accessible helical groove (< +10 k_B T at 273.15 K) has maximum transverse span < 1.95 AA < sigma_H2 (2.958 AA), validating single-file ordering."
+    verification_test: "tests/test_claims.py::TestChannelFClaims::test_C2_ice17_field_and_single_file"
+    manuscript_ref: "M2 (channel_f/ice17_host.py)"
+    expected_invariants:
+      - metric: "c0te_screw_symmetry_max_err"
+        value: 0.0
+        tolerance: 1.0e-12
+        units: "AA"
+      - metric: "spline_rms_err_accessible"
+        value: 1.99e-4
+        tolerance: 5.0e-4
+        units: "kJ/mol"
+      - metric: "max_transverse_span_10kt"
+        value: 1.88
+        tolerance: 0.08
+        units: "AA"
+
+  - id: C3
+    title: "3D transfer-matrix accuracy against independent 3D GCMC/TI and high-pressure outward radial breathing"
+    statement: "In c0te, Method A-3D (+NNN Mayer) matches independent 3D GCMC-TI at T=273.15 K, f=2000 MPa (P~285 MPa) to 0.0014 kJ/mol (0.09 SE) and matches independent 3D GCMC stoichiometry at T=275 K up to f=400,000 MPa (P~980 MPa, GCMC acc_ins=0.001) to 0.26 SE (Gibbs-Duhem r_GD_NNN = 0.4551 vs 0.4539 +/- 0.0048), while capturing outward helical radial breathing of +0.198 AA (0.9658 to 1.1633 AA across 1..620,613 MPa)."
+    verification_test: "tests/test_claims.py::TestChannelFClaims::test_C3_3d_transfer_gcmc_and_breathing"
+    manuscript_ref: "M2 & M3 (data/m2_ice17_h2_validation.json, data/m3_c0_h2_275K.json, data/phase2b_audit.json)"
+    expected_invariants:
+      - metric: "dmu_diff_2000mpa_a3d_vs_gcmcti"
+        value: 0.0014
+        tolerance: 0.0153
+        units: "kJ/mol"
+      - metric: "r_zscore_400000mpa_gd_nnn"
+        value: 0.26
+        tolerance: 1.0
+        units: "SE"
+      - metric: "radial_breathing_c0te_275k"
+        value: 0.198
+        tolerance: 0.01
+        units: "AA"
+
+  - id: C4
+    title: "Self-consistent 275 K H2-H2O P-x topology, exact Gibbs-Duhem consistency, and dual transfer-matrix agreement"
+    statement: "With self-consistent exp_h2_sii (v0=22.15 cm^3/mol) and c0te (dmu0_C0=1.58 kJ/mol, dh0_ice_C0=1.49 kJ/mol, K0=9 GPa), the unified grand-potential hull at T=275.0 K yields Lw+sII+F at 244.8 MPa (matching experiment ~200-250 MPa; <n12>=0.98-1.00, <n16>=2.48-3.58), sII+C0+F at 540.3 MPa, and Lw+sII+C0 at 551.5 MPa (11.2 MPa coexistence band, dx=+0.031). Method A-3D (+NNN) and Method B-3D (boltzmann_avg) agree within 1.74% on all invariant pressures, and exact spline-derivative stoichiometry reduces Gibbs-Duhem error to < 1e-8."
+    verification_test: "tests/test_claims.py::TestChannelFClaims::test_C4_px_275k_topology_and_dual_agreement"
+    manuscript_ref: "M3 (data/m3_px_275K_summary.json, figures/fig_h2_px_275K.png)"
+    expected_invariants:
+      - metric: "P_Lw_sII_F"
+        value: 244.79
+        tolerance: 1.0
+        units: "MPa"
+      - metric: "P_sII_C0_F_a3d"
+        value: 540.35
+        tolerance: 1.0
+        units: "MPa"
+      - metric: "P_C0_Lw_sII_a3d"
+        value: 551.54
+        tolerance: 1.0
+        units: "MPa"
+      - metric: "max_a3d_vs_b3d_inv_pct"
+        value: 1.74
+        tolerance: 0.75
+        units: "percent"
+      - metric: "gibbs_duhem_max_rel_err"
+        value: 7.19e-10
+        tolerance: 1.0e-8
+        units: "dimensionless"
+
+  - id: C5
+    title: "Quantified sensitivities: SIS noise, r_cut_gg tail, lattice volume, and linear dmu0_C0 scaling"
+    statement: "Propagating +/-2 SE on sII SIS free energies (n=3..6 in 5^12 6^4) shifts all three invariant pressures by <= 2.06 MPa; extending C0 guest-guest cutoff from 2.5*sigma to 3.5*sigma shifts delta_mu_occ by <= 0.14%; uncontracted empty sII (v0=23.04 cm^3/mol) misses L_w by +0.092 kJ/mol; and the sII->C0 transition pressure scales linearly with empty C0 offset at ~335 MPa/(kJ/mol), explaining the +140-190 MPa gap to experiment (~350-400 MPa) as a ~0.4-0.5 kJ/mol effective offset."
+    verification_test: "tests/test_claims.py::TestChannelFClaims::test_C5_sensitivities_and_audit"
+    manuscript_ref: "Phase 2B Audit (data/phase2b_audit.json)"
+    expected_invariants:
+      - metric: "max_sis_2se_shift_mpa"
+        value: 2.06
+        tolerance: 1.0
+        units: "MPa"
+      - metric: "max_rcut_rel_diff_pct"
+        value: 0.137
+        tolerance: 0.1
+        units: "percent"
+      - metric: "dmu0_slope_mpa_per_kj_mol"
+        value: 335.2
+        tolerance: 10.0
+        units: "MPa/(kJ/mol)"
+
+  - id: C6
+    title: "250-300 K H2-H2O P-T and 3D (r, T, P) phase topology with two quadruple points and dual-method verification"
+    statement: "Across 250-300 K (5 K steps, 11 temperatures) with Ice Ih (v0=19.6523 cm^3/mol), compressible IAPWS-95 liquid water (DmassT_INPUTS), exp_h2_sii, and c0te (dh0_ice_C0=1.49 kJ/mol), the unified grand-potential hull exhibits lower quadruple point Q1 (Ih+Lw+sII+F) at 263.63 K, 103.28 MPa and upper quadruple point Q2 (Lw+sII+C0+F) at 283.59 K, 549.24 MPa (above which sII disappears and Lw transitions directly to C0: 561.1 MPa at 285 K to 689.9 MPa at 300 K). Method A-3D and Method B-3D agree within 1.91% at 250/275/300 K; endpoint 3D GCMC checks at f=50,000 MPa match Gibbs-Duhem r_GD_NNN to -0.92 SE (250 K) and +0.20 SE (300 K); and the sII+C0+F slope dP/dT decreases monotonically with dh0_ice_C0 (+1.87, +1.28, +0.68 MPa/K for 1.00, 1.49, 2.00 kJ/mol)."
+    verification_test: "tests/test_claims.py::TestChannelFClaims::test_C6_ptx_250_300k"
+    manuscript_ref: "M4 (data/m4_ptx_250_300K_summary.json, figures/fig_h2_ptx_250_300K.png)"
+    expected_invariants:
+      - metric: "Q1_T_K"
+        value: 263.63
+        tolerance: 1.0
+        units: "K"
+      - metric: "Q1_P_MPa"
+        value: 103.28
+        tolerance: 3.0
+        units: "MPa"
+      - metric: "Q2_T_K"
+        value: 283.59
+        tolerance: 1.0
+        units: "K"
+      - metric: "Q2_P_MPa"
+        value: 549.24
+        tolerance: 5.0
+        units: "MPa"
+      - metric: "max_anchor_a3d_vs_b3d_pct"
+        value: 1.91
+        tolerance: 0.6
+        units: "percent"
+      - metric: "dh0_slope_1p49_mpa_per_k"
+        value: 1.28
+        tolerance: 0.1
+        units: "MPa/K"
+
+non_claims:
+  - id: NC1
+    statement: "Does not include nuclear quantum effects (zero-point energy, Feynman--Hibbs corrections, or 2D transverse quantum subbands) for H2."
+    rationale: "Explicitly deferred to a joint 0D+1D follow-up study."
+  - id: NC2
+    statement: "Does not include H2 quadrupole electrostatics, Ice XVII proton-disorder electrostatic fluctuations, or host thermal/guest-induced lattice relaxation."
+    rationale: "Initial baseline isolates classical LJ statistical mechanics inside rigid frameworks; host volume sensitivity is bounded separately."
+  - id: NC3
+    statement: "Does not model high-pressure pure-water solidification (Ice III, V, VI) or the higher-pressure C1 (filled ice II) and C2 phases."
+    rationale: "Hexagonal Ice Ih is included across 250-273.15 K (at 250.0 K its melting pressure 211.7 MPa lies just above the experimental Ih-III-Lw triple point near ~251 K, 210 MPa), TIP4P/Ice high-pressure ice boundaries differ from experiment, and phase diagrams terminate below C1."
+  - id: NC4
+    statement: "Does not empirically fit empty-C0 delta_mu_0 to reproduce the experimental 350-400 MPa sII->C0 transition pressure."
+    rationale: "Baseline dmu0_C0=1.58 kJ/mol reflects the unadjusted ~+0.69 kJ/mol offset above sII; sensitivity is reported transparently instead of fitting."
+  - id: NC5
+    statement: "Does not claim that the single-file transfer operator applies to wider 1D hydrate channels where guest molecules can pass each other."
+    rationale: "Single-file ordering is verified specifically for H2 in Ice XVII (max transverse span < 1.95 AA < sigma_H2 = 2.958 AA)."
