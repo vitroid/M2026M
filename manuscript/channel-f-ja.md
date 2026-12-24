@@ -228,12 +228,12 @@ $f = 2000\text{ MPa}$（実圧力約 $285\text{ MPa}$）において、独立な
 
 | $T$ [K] | $P_{\mathrm{melt}}(\mathrm{I_h}\text{–}L_w)$ [MPa] | 主な三相不変点 [MPa] |
 | ---: | ---: | :--- |
-| $250.0$ | $211.7$ | $\mathrm{I_h}+\mathrm{sII}+F$: $93.7$, $\mathrm{I_h}+L_w+\mathrm{sII}$: $211.7$, $\mathrm{sII}+C_0+F$: $507.0$, $C_0+L_w+\mathrm{sII}$: $551.3$ |
-| $260.0$ | $135.7$ | $\mathrm{I_h}+\mathrm{sII}+F$: $100.3$, $\mathrm{I_h}+L_w+\mathrm{sII}$: $135.7$, $\mathrm{sII}+C_0+F$: $518.2$, $C_0+L_w+\mathrm{sII}$: $549.9$ |
-| $265.0$ | $91.0$ | $\mathrm{I_h}+L_w+F$: $91.0$, $L_w+\mathrm{sII}+F$: $113.3$, $\mathrm{sII}+C_0+F$: $526.7$, $C_0+L_w+\mathrm{sII}$: $551.9$ |
-| $270.0$ | $39.0$ | $\mathrm{I_h}+L_w+F$: $39.0$, $L_w+\mathrm{sII}+F$: $166.2$, $\mathrm{sII}+C_0+F$: $532.2$, $C_0+L_w+\mathrm{sII}$: $549.7$ |
-| $275.0$ | — | $L_w+\mathrm{sII}+F$: $244.8$, $\mathrm{sII}+C_0+F$: $540.3$, $C_0+L_w+\mathrm{sII}$: $551.5$ |
-| $280.0$ | — | $L_w+\mathrm{sII}+F$: $371.8$, $\mathrm{sII}+C_0+F$: $545.5$, $C_0+L_w+\mathrm{sII}$: $550.4$ |
+| $250.0$ | $211.7$ | $\mathrm{I_h}+\mathrm{sII}+F$: $93.7$<br>$\mathrm{I_h}+L_w+\mathrm{sII}$: $211.7$<br>$\mathrm{sII}+C_0+F$: $507.0$<br>$C_0+L_w+\mathrm{sII}$: $551.3$ |
+| $260.0$ | $135.7$ | $\mathrm{I_h}+\mathrm{sII}+F$: $100.3$<br>$\mathrm{I_h}+L_w+\mathrm{sII}$: $135.7$<br>$\mathrm{sII}+C_0+F$: $518.2$<br>$C_0+L_w+\mathrm{sII}$: $549.9$ |
+| $265.0$ | $91.0$ | $\mathrm{I_h}+L_w+F$: $91.0$<br>$L_w+\mathrm{sII}+F$: $113.3$<br>$\mathrm{sII}+C_0+F$: $526.7$<br>$C_0+L_w+\mathrm{sII}$: $551.9$ |
+| $270.0$ | $39.0$ | $\mathrm{I_h}+L_w+F$: $39.0$<br>$L_w+\mathrm{sII}+F$: $166.2$<br>$\mathrm{sII}+C_0+F$: $532.2$<br>$C_0+L_w+\mathrm{sII}$: $549.7$ |
+| $275.0$ | — | $L_w+\mathrm{sII}+F$: $244.8$<br>$\mathrm{sII}+C_0+F$: $540.3$<br>$C_0+L_w+\mathrm{sII}$: $551.5$ |
+| $280.0$ | — | $L_w+\mathrm{sII}+F$: $371.8$<br>$\mathrm{sII}+C_0+F$: $545.5$<br>$C_0+L_w+\mathrm{sII}$: $550.4$ |
 | $285.0$ | — | $L_w+C_0+F$: $561.1$ |
 | $300.0$ | — | $L_w+C_0+F$: $689.9$ |
 
@@ -312,6 +312,7 @@ $C_0$ 相の水素組成比については、理想上限 $r = 0.50$（水 2 個
 
 - **転送行列法および GCMC ソルバー（ライブラリ本体）**：`vdwp.channel`（リポジトリ `https://github.com/vitroid/vdwp`、コミット SHA `7eedccda1727553af1dfe7535202dd26f906d3d3`、`vdwp/channel/` および `tests/test_channel.py`）。既存の `vdwp` モジュール本体への変更は行わず、独立なサブパッケージとして追加した。
 - **再現ワークフローおよび解析データ**（本リポジトリ `M2026M`、`https://github.com/vitroid/M2026M`、MIT / CC-BY-4.0 デュアルライセンス）：
+  - Software Heritage 永久アーカイブ（タグ `v1.0`）：[`swh:1:rel:a0551ded24b3a56ec35e448add09434c833b2cc4`](https://archive.softwareheritage.org/swh:1:rel:a0551ded24b3a56ec35e448add09434c833b2cc4;origin=https://github.com/vitroid/M2026M;visit=swh:1:snp:f3dacbe95f8a237dc1d0a6dcecaa6ceaea00ae23)（対象コミット：`swh:1:rev:e987f88e331128a0350af49ab1cacdfa37d7c7e1`、スナップショット：`swh:1:snp:f3dacbe95f8a237dc1d0a6dcecaa6ceaea00ae23`）
   - Agent-Native 研究アーティファクト構成：`AGENTS.md`, `llms.txt`, `claims.yaml`, `EXPLORATION.md`, `CITATION.cff`, `codemeta.json`, `LICENSE`, `.github/ISSUE_TEMPLATE/peer-review.yml`, `.github/ISSUE_TEMPLATE/config.yml`
   - 原稿ファイル：`manuscript/M2026M-ja.tex`, `manuscript/M2026M-ja.pdf`, `manuscript/references.bib`, `manuscript/channel-f-ja.md`
   - 検証仕様およびテスト：`claims.yaml`, `tests/test_1d_core.py`, `tests/test_3d_ice17.py`, `tests/test_m3_phase_diagram.py`, `tests/test_m4_ptx_250_300K.py`, `tests/test_claims.py`

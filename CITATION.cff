@@ -14,6 +14,13 @@ authors:
     affiliation: "Research Institute for Interdisciplinary Science, Okayama University, 3-1-1 Tsushima-naka, Kita-ku, Okayama 700-8530, Japan"
 repository-code: "https://github.com/vitroid/M2026M"
 url: "https://github.com/vitroid/M2026M"
+identifiers:
+  - type: swh
+    value: "swh:1:rel:a0551ded24b3a56ec35e448add09434c833b2cc4"
+    description: "Software Heritage permanent archive of v1.0 (release)"
+  - type: swh
+    value: "swh:1:rev:e987f88e331128a0350af49ab1cacdfa37d7c7e1"
+    description: "Software Heritage permanent archive of v1.0 commit"
 abstract: >-
   Agent-Native Research Artifact for "Transfer-Matrix Formulation of
   One-Dimensional Channel Occupancy Free Energy and the 250-300 K H2-H2O

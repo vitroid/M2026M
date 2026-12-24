@@ -1,5 +1,7 @@
 # M2026M — 1D Channel Transfer-Matrix Free Energy & 250–300 K H₂–H₂O Phase Diagram
 
+[![SWH](https://archive.softwareheritage.org/badge/swh:1:rel:a0551ded24b3a56ec35e448add09434c833b2cc4/)](https://archive.softwareheritage.org/swh:1:rel:a0551ded24b3a56ec35e448add09434c833b2cc4;origin=https://github.com/vitroid/M2026M;visit=swh:1:snp:f3dacbe95f8a237dc1d0a6dcecaa6ceaea00ae23)
+
 **Masakazu Matsumoto** (Research Institute for Interdisciplinary Science, Okayama University)
 
 > **Title (JA):** 一次元チャンネル型ハイドレートのゲスト占有自由エネルギーに対する転送行列法の定式化と 250–300 K における水素–水系の圧力–温度–組成相図  
@@ -52,11 +54,19 @@ make pdf-ja
 
 Human researchers and AI agents are welcome to submit verification reports, counterexamples, or extension proposals using the [Open Peer Review issue template](.github/ISSUE_TEMPLATE/peer-review.yml). Please consult [`AGENTS.md`](AGENTS.md) and [`claims.yaml`](claims.yaml) first.
 
+## Permanent Archive (Software Heritage)
+
+Tag `v1.0` of this repository is permanently archived in [Software Heritage](https://archive.softwareheritage.org/) (ISO/IEC 18670 SWHID):
+
+- **Release (`v1.0`)**: [`swh:1:rel:a0551ded24b3a56ec35e448add09434c833b2cc4`](https://archive.softwareheritage.org/swh:1:rel:a0551ded24b3a56ec35e448add09434c833b2cc4;origin=https://github.com/vitroid/M2026M;visit=swh:1:snp:f3dacbe95f8a237dc1d0a6dcecaa6ceaea00ae23)
+- **Commit (`e987f88`)**: `swh:1:rev:e987f88e331128a0350af49ab1cacdfa37d7c7e1`
+- **Snapshot**: `swh:1:snp:f3dacbe95f8a237dc1d0a6dcecaa6ceaea00ae23`
+
 ## Citation
 
 > Masakazu Matsumoto, *"Transfer-Matrix Formulation of One-Dimensional Channel Occupancy Free Energy and the 250–300 K $\mathrm{H_2\text{–}H_2O}$ Pressure–Temperature–Composition Phase Diagram"* (2026). Repository: https://github.com/vitroid/M2026M
 
-See [`CITATION.cff`](CITATION.cff) and [`codemeta.json`](codemeta.json) for structured metadata. Software Heritage SWHID will be recorded after the public `v1.0` tagged release is archived.
+See [`CITATION.cff`](CITATION.cff) and [`codemeta.json`](codemeta.json) for structured metadata including the verified Software Heritage SWHIDs.
 
 ## License
 

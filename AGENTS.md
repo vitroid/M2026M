@@ -4,6 +4,8 @@ This repository is structured as an **Agent-Native Research Artifact** for:
 
 > **Masakazu Matsumoto**, *Transfer-Matrix Formulation of One-Dimensional Channel Occupancy Free Energy and the 250–300 K $\mathrm{H_2\text{–}H_2O}$ Pressure–Temperature–Composition Phase Diagram* (2026).
 
+- **Permanent Archive (`v1.0`, ISO/IEC 18670 SWHID)**: [`swh:1:rel:a0551ded24b3a56ec35e448add09434c833b2cc4`](https://archive.softwareheritage.org/swh:1:rel:a0551ded24b3a56ec35e448add09434c833b2cc4;origin=https://github.com/vitroid/M2026M;visit=swh:1:snp:f3dacbe95f8a237dc1d0a6dcecaa6ceaea00ae23) (commit `swh:1:rev:e987f88e331128a0350af49ab1cacdfa37d7c7e1`)
+
 ## 1. Source-of-Truth Hierarchy
 
 Treat files in the following authority order when inspecting, auditing, or extending this work:
