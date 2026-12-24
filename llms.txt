@@ -3,7 +3,7 @@
 > Two independent transfer-matrix solvers (continuous grand-isobaric operator and pruned micro-slice matrix) implemented in `vdwp.channel` and coupled with 0D sII multi-occupancy to map the 250–300 K H2–H2O P–T–x phase diagram.
 
 - **Authors**: Masakazu Matsumoto (2026)
-- **Preprint / Article**: Manuscript in preparation (Japanese LaTeX/PDF: `manuscript/M2026M-ja.pdf`)
+- **Preprint / Article**: Manuscript in preparation (English PDF: `manuscript/M2026M.pdf`; Japanese PDF: `manuscript/M2026M-ja.pdf`)
 - **Canonical Repository**: https://github.com/vitroid/M2026M
 - **Pinned Companion Library**: https://github.com/vitroid/vdwp (`vdwp.channel` / `vdwp.cage` v0.3.1, commit `7eedccda1727553af1dfe7535202dd26f906d3d3`)
 - **Permanent Archive (ISO/IEC 18670 SWHID)**: swh:1:rel:a0551ded24b3a56ec35e448add09434c833b2cc4 (https://archive.softwareheritage.org/swh:1:rel:a0551ded24b3a56ec35e448add09434c833b2cc4;origin=https://github.com/vitroid/M2026M;visit=swh:1:snp:f3dacbe95f8a237dc1d0a6dcecaa6ceaea00ae23)
@@ -22,7 +22,7 @@
 ## Human-Readable Renderings
 
 - [README.md](README.md): Overview, quick-start reproduction commands, and artifact map.
-- Manuscript: `manuscript/M2026M-ja.pdf`, `manuscript/M2026M-ja.tex`, `manuscript/channel-f-ja.md`
+- Manuscript: `manuscript/M2026M.pdf`, `manuscript/M2026M.tex`, `manuscript/M2026M-ja.pdf`, `manuscript/M2026M-ja.tex`, `manuscript/channel-f-ja.md`
 - Companion tutorial: `manuscript/transfer-matrix-guide-ja.md`
 
 ## Key Verified Claims & Scope Boundaries

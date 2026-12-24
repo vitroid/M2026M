@@ -28,7 +28,7 @@ abstract: >-
   over vdwp.channel, reproducible M1-M4 benchmark and phase-diagram scripts,
   NIST Leachman (2009) normal-H2 and IAPWS-95 water EOS tables, automated
   claim-verification and code-vs-manuscript sync tests, publication figures,
-  a companion 2x2 transfer-matrix guide, and the Japanese LaTeX/PDF manuscript.
+  a companion 2x2 transfer-matrix guide, and the English and Japanese LaTeX/PDF manuscripts.
 keywords:
   - gas hydrates
   - filled ice

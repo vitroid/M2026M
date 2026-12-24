@@ -90,7 +90,7 @@ class TestChannelFClaims(unittest.TestCase):
             "689.9", "-1.7177", "335", "1.91", "2.16",
         )
         stale_tokens = ("541.9", "553.1", "602.9", "623.9", "441.9")
-        for rel in ("manuscript/channel-f-ja.md", "manuscript/M2026M-ja.tex"):
+        for rel in ("manuscript/channel-f-ja.md", "manuscript/M2026M-ja.tex", "manuscript/M2026M.tex"):
             txt = (REPO_ROOT / rel).read_text(encoding="utf-8")
             for tok in required_tokens:
                 self.assertIn(tok, txt, f"Missing unified token {tok!r} in {rel}")

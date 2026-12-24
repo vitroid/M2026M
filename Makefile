@@ -2,7 +2,7 @@
 export UV_PROJECT_ENVIRONMENT := $(HOME)/.local/share/venvs/M2026M
 PYTHON ?= $(UV_PROJECT_ENVIRONMENT)/bin/python
 
-.PHONY: sync check-env test test-claims bench-m1 bench-m2 bench-m3 bench-m4 audit-phase2b figs pdf-ja clean-tex
+.PHONY: sync check-env test test-claims bench-m1 bench-m2 bench-m3 bench-m4 audit-phase2b figs pdf pdf-en pdf-ja clean-tex
 
 sync:
 	uv sync
@@ -34,8 +34,13 @@ audit-phase2b:
 figs:
 	PYTHONPATH=. $(PYTHON) scripts/compute_px_275K.py && PYTHONPATH=. $(PYTHON) scripts/compute_ptx_250_300K.py
 
+pdf: pdf-en pdf-ja
+
+pdf-en:
+	cd manuscript && latexmk -pdf -bibtex -interaction=nonstopmode M2026M.tex
+
 pdf-ja:
 	cd manuscript && latexmk -lualatex -bibtex -interaction=nonstopmode M2026M-ja.tex
 
 clean-tex:
-	cd manuscript && latexmk -c M2026M-ja.tex
+	cd manuscript && latexmk -c M2026M.tex M2026M-ja.tex

@@ -13,7 +13,7 @@ Treat files in the following authority order when inspecting, auditing, or exten
 1. **Executable logic & automated assertions**: core package shims in `channel_f/`, benchmark and plotting scripts in `scripts/`, saved JSON outputs in `data/`, automated claim & manuscript-sync tests in `tests/test_claims.py`, and the pinned companion library `vdwp` (`vdwp.channel` / `vdwp.cage` v0.3.1, GitHub `https://github.com/vitroid/vdwp`, commit `7eedccda1727553af1dfe7535202dd26f906d3d3`).
 2. **Machine-readable scientific specification**: `claims.yaml` (assumptions `A1`–`A6`, model provenance, quantitative claims `C1`–`C6`, explicit non-claims `NC1`–`NC5`).
 3. **Exploration & review record**: `EXPLORATION.md` (dead ends, numerical pitfalls, grid-convergence and speed benchmarks, Phase 2B audit log `R0`–`R7`).
-4. **Human-readable manuscript renderings**: `manuscript/M2026M-ja.tex`, `manuscript/M2026M-ja.pdf`, synchronized Markdown source `manuscript/channel-f-ja.md`, and the companion beginner guide `manuscript/transfer-matrix-guide-ja.md`.
+4. **Human-readable manuscript renderings**: `manuscript/M2026M.tex`, `manuscript/M2026M.pdf` (English), `manuscript/M2026M-ja.tex`, `manuscript/M2026M-ja.pdf` (Japanese), synchronized Markdown source `manuscript/channel-f-ja.md`, and the companion beginner guide `manuscript/transfer-matrix-guide-ja.md`.
 
 If any discrepancy is detected between a manuscript and the code/`data/`/`claims.yaml`, **treat it as a bug** and open a `peer-review` Issue or PR.
 
@@ -29,10 +29,10 @@ uv run python -m unittest discover -s tests -v
 # 2. Fast claims + M3 phase-diagram subset
 make test-claims
 
-# 3. Reproduce benchmarks, figures, and Japanese PDF
+# 3. Reproduce benchmarks, figures, and PDFs (English + Japanese)
 make bench-m1 bench-m2 bench-m3 bench-m4 audit-phase2b
 make figs
-make pdf-ja
+make pdf
 ```
 
 ## 3. Core Assumptions & Explicit Non-Claims

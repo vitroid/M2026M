@@ -1,0 +1,517 @@
+\documentclass[11pt,a4paper]{article}
+
+% Layout and typography (matching M2026C house template)
+\usepackage[margin=22mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\graphicspath{{../figures/}}
+
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+
+\newcommand{\kB}{k_{\mathrm{B}}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{\Large\textbf{Transfer-Matrix Formulation of One-Dimensional Channel Occupancy Free Energy\\and the 250--300 K $\mathrm{H_2\text{--}H_2O}$ Pressure--Temperature--Composition Phase Diagram}}
+
+\author{Masakazu Matsumoto\thanks{Email: \texttt{vitroid@gmail.com} (ORCID to be added prior to submission)}\\
+\small Research Institute for Interdisciplinary Science, Okayama University,\\
+\small 3-1-1 Tsushima-naka, Kita-ku, Okayama 700-8530, Japan}
+
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+One-dimensional channel hydrates such as filled ice $C_0$ (empty framework ice XVII) host strongly correlated guest molecules along continuous cavities, so classical van der Waals--Platteeuw theory for isolated cages does not apply directly. We formulated two independent transfer-matrix solvers for the classical guest occupancy free energy in periodic one-dimensional channels, a continuous grand-isobaric transfer operator and a pruned micro-slice transfer matrix, and validated both against analytical solutions, grand canonical Monte Carlo, and thermodynamic integration. Coupling these channel calculations with multi-occupancy zero-dimensional structure~II (sII) cage integration on a single grand-potential convex hull, we constructed the pressure--temperature--composition phase diagram of the hydrogen--water system over 250--300~K and 5--1000~MPa. In ice XVII, hydrogen molecules remain strictly single-file while shifting outward radially by approximately 0.20~\AA{} under compression, and the two solvers agree within 2\% across all three-phase invariant pressures. The baseline model reproduces the 275.0~K sII dissociation pressure (244.8~MPa) and identifies two quadruple points: a lower point (263.6~K, 103.3~MPa) and an upper point marking the thermal limit of sII (283.6~K, 549.2~MPa).
+\end{abstract}
+
+%======================================================================
+\section{Introduction}
+\label{sec:intro}
+%======================================================================
+
+Gas hydrates are crystalline inclusion compounds that encage guest molecules inside cavities formed by a hydrogen-bonded water network. In low-pressure clathrate hydrates such as structure~I (sI) and structure~II (sII), each guest resides inside an approximately closed, zero-dimensional polyhedral cage. Their phase equilibria have long been calculated accurately by combining van der Waals--Platteeuw (vdWP) theory~\cite{vdWP1959}, which evaluates the guest-induced reduction in water chemical potential $\Delta\mu_w^{\mathrm{occ}}$ relative to an empty framework under an independent-cage approximation, with empirical reference thermodynamic parameters~\cite{Parrish1972}. More recently, atomistic frameworks have been established to evaluate six-dimensional configurational integrals and multiple-occupancy free energies directly from host--guest pair potentials~\cite{Matsumoto2026C,MatsumotoVdwp}.
+
+At high pressures, the hydrogen--water ($\mathrm{H_2\text{--}H_2O}$) system forms filled-ice phases that lack isolated polyhedral cages. Experimentally, sII hydrogen hydrate forms from liquid water and fluid hydrogen near 200--250~MPa~\cite{Dyadin1999,Mao2002,Lokshin2004,Efimchenko2011}, with an average occupancy of about one $\mathrm{H_2}$ molecule in each small cage ($5^{12}$) and two to four $\mathrm{H_2}$ molecules in each large cage ($5^{12}6^4$)~\cite{Lokshin2004}. Upon further compression to roughly 350--400~MPa, sII transforms into the $C_0$ phase (whose empty host framework is ice XVII, space group $P3_2$), which contains continuous one-dimensional helical channels~\cite{Efimchenko2011,Strobel2016,delRosso2016}. Although higher-pressure filled ices such as $C_1$ (filled ice II) appear above this range, the present work focuses on pressures up to the $C_0$ stability regime.
+
+High-pressure hydrogen hydrates have been studied extensively by both experiment and theory~\cite{Dyadin1999,Mao2002,Lokshin2004,Efimchenko2011,Strobel2016,delRosso2016,Hakim2010}. In particular, Hakim et al.~\cite{Hakim2010} analyzed the phase behavior of filled ices $C_1$ (ice II) and $C_2$ (ice $\mathrm{I_c}$) using a discrete-site extension of vdWP theory and Monte Carlo simulations. Recent theoretical studies of high-pressure hydrates and filled ices also rely widely on density functional theory (DFT)~\cite{Teeratchanan2015}, but most evaluate static enthalpies at $0\,\mathrm{K}$ or harmonic approximations for fixed stoichiometries. Mapping a finite-temperature (250--300~K) phase diagram that captures continuously varying guest occupancy and many-body anharmonic distributions directly by \textit{ab initio} molecular dynamics or thermodynamic integration requires very large computational resources. To our knowledge, no vdWP-type statistical mechanical formulation has incorporated the continuous helical-channel $C_0$ phase on the same footing as sII, and no experimental or theoretical phase diagram has delineated the full single-phase composition widths (nonstoichiometric stability bands) of both sII and $C_0$ from the water-rich boundary to the gas-rich boundary.
+
+Because the helical channel of $C_0$ extends continuously along the crystal axis without intervening cage walls, guest--guest interactions create a strongly correlated many-body problem along the entire channel, preventing factorization into independent zero-dimensional cage partition functions. When guest molecules cannot pass each other (single-file ordering), the transfer-matrix method yields the exact partition function of an arbitrarily long periodic one-dimensional channel at low computational cost. Real ice XVII channels, however, possess three-dimensional helical grooves, and at high pressures each $\mathrm{H_2}$ molecule interacts via Lennard-Jones (LJ) forces with next-nearest neighbors and beyond, so simple one-dimensional nearest-neighbor models are insufficient for quantitative predictions. Furthermore, establishing numerical reliability requires cross-checking two mathematically distinct formulations against each other and against independent simulations.
+
+The objective of this study is to formulate and validate two independent transfer-matrix methods for the classical guest occupancy free energy of continuous one-dimensional channel hydrates, integrate them with multi-occupancy zero-dimensional cage calculations on a single grand-potential convex hull, and construct both the isothermal pressure--composition ($P$--$x$) phase diagram of $\mathrm{H_2\text{--}H_2O}$ at 275.0~K and the pressure--temperature ($P$--$T$) and three-dimensional $(r, T, P)$ phase diagrams over 250.0--300.0~K. Nuclear quantum effects for $\mathrm{H_2}$ (zero-point energies and transverse quantum subbands) are deferred to a joint zero- and one-dimensional follow-up study, and the present work establishes the classical statistical mechanical baseline. Following field conventions, lengths are reported in angstroms ($1\,\text{\AA} = 10^{-10}\,\mathrm{m}$), pressures in megapascals ($1\,\mathrm{MPa} = 10^6\,\mathrm{Pa}$) or gigapascals ($1\,\mathrm{GPa} = 10^9\,\mathrm{Pa}$), and molar energies in $\mathrm{kJ/mol}$ ($1\,\mathrm{kJ/mol} = 10^3\,\mathrm{J/mol}$).
+
+The remainder of this paper is organized as follows. Section~\ref{sec:methods} introduces the transfer-matrix principle using a one-dimensional lattice toy model and then details Method~A (continuous grand-isobaric transfer operator), Method~B (pruned micro-slice transfer matrix), the three-dimensional ice XVII potential field, the sII multi-occupancy calculation, and the unified grand-potential formulation. Section~\ref{sec:results} presents the one-dimensional validation benchmarks, three-dimensional ice XVII verification and high-pressure radial shift, the 275.0~K $P$--$x$ phase diagram, and the 250.0--300.0~K $P$--$T$ and $(r, T, P)$ phase diagrams, together with error-propagation and speed benchmarks. Section~\ref{sec:discussion} compares the results with experimental data and discusses methodological complementarity, computational efficiency relative to DFT and grand canonical Monte Carlo (GCMC), and model limitations. Section~\ref{sec:conclusion} summarizes the conclusions and future directions.
+
+%======================================================================
+\section{Theory and Computational Methods}
+\label{sec:methods}
+%======================================================================
+
+\subsection{Transfer-Matrix Principle on a One-Dimensional Lattice Toy Model}
+\label{sec:toy}
+
+To introduce the core idea of the transfer-matrix method, consider a periodic one-dimensional lattice of $M$ sites ($i = 1, 2, \dots, M$, with site $M+1$ identified with site $1$). Each site $i$ is either empty ($s_i = 0$) or occupied by one molecule ($s_i = 1$). Let $w_i$ denote the external on-site energy, $u(s_i, s_{i+1})$ the nearest-neighbor interaction energy, $\beta = 1/(\kB T)$ the inverse temperature, and $\zeta$ the activity associated with the guest chemical potential. The grand partition function $\Xi_M$ sums over all $2^M$ configurations:
+\begin{equation}
+  \Xi_M = \sum_{s_1=0}^{1} \cdots \sum_{s_M=0}^{1} \prod_{i=1}^{M} T_i(s_i, s_{i+1}),
+  \label{eq:toy_xi}
+\end{equation}
+where the local $2 \times 2$ transfer matrix $T_i(s_i, s_{i+1})$ collects the Boltzmann weights for stepping from site $i$ to site $i+1$:
+\begin{equation}
+  T_i(s_i, s_{i+1}) = \left(\zeta e^{-\beta w_i}\right)^{s_i} e^{-\beta u(s_i, s_{i+1})}.
+  \label{eq:toy_T}
+\end{equation}
+The nested sum in Eq.~\eqref{eq:toy_xi} equals the trace of the ordered product of these matrices. When the lattice repeats with period $L$, we define the single-period transfer matrix $\mathbf{T} = \mathbf{T}_1 \mathbf{T}_2 \cdots \mathbf{T}_L$. For a chain of $K = M/L$ periods, the grand partition function becomes
+\begin{equation}
+  \Xi_K = \operatorname{Tr}\!\left(\mathbf{T}^K\right) = \sum_{\gamma} \lambda_\gamma^K,
+  \label{eq:toy_trace}
+\end{equation}
+where $\lambda_\gamma$ are the eigenvalues of $\mathbf{T}$. When $\mathbf{T}$ has strictly positive (or irreducible nonnegative) entries, the Perron--Frobenius theorem ensures a unique largest positive real eigenvalue $\lambda_{\max}$ satisfying $\lambda_{\max} > |\lambda_\gamma|$ for all $\gamma \ne \max$. In the thermodynamic limit $K \to \infty$, $\lambda_{\max}$ dominates and yields the exact grand potential per period:
+\begin{equation}
+  \lim_{K \to \infty} \frac{1}{K} \ln \Xi_K = \ln \lambda_{\max}.
+  \label{eq:toy_pf}
+\end{equation}
+Thus, although the number of configurations grows exponentially as $2^M$, finite-range interactions allow the sum to be folded into matrix multiplication, reducing the problem to finding the dominant eigenvalue of a small matrix defined over one period.
+
+In real hydrate channels, guest coordinates are continuous: each molecule moves along the axial coordinate $z$ (period $c$) and transverse coordinates $\mathbf{r}_\perp = (x, y)$. We map this continuous problem onto a transfer operator or matrix in two distinct ways. Method~A Laplace-transforms the continuous axial spacing between neighboring molecules; Method~B discretizes the axis into thin slices and uses occupancy histories within the interaction cutoff as states. Because $z$ denotes the axial coordinate, we reserve $\zeta$ for activity: the one-dimensional activity $\zeta_{\mathrm{1D}}$ has units of $\text{\AA}^{-1}$, and the three-dimensional bulk fluid activity relates to fugacity $f$ via $\zeta_{\mathrm{3D}} = f/(\kB T)$ in $\text{\AA}^{-3}$.
+
+\subsection{Unified Grand Potential and Channel Spreading Pressure}
+\label{sec:grand}
+
+For each competing phase $\alpha$ (liquid water $L_w$, hexagonal ice $\mathrm{I_h}$, zero-dimensional cage hydrate sII, one-dimensional channel hydrate $C_0$, and pure hydrogen fluid $F$), we write the grand potential per mole of water relative to liquid water ($\omega^{L_w} = 0$) as $\omega^\alpha(T, P; f)$. Along a coexistence line with pure hydrogen fluid, $f = f_{\mathrm{pure}}(T, P)$. More generally, scanning $f$ at fixed $(T, P)$ and tracking the phase that minimizes $\omega^\alpha(T, P; f)$ together with its composition ($r = N_g/N_w$, mole fraction $x = r/(1+r)$) determines every two-phase band and three-phase invariant from a single convex hull.
+
+For a one-dimensional channel hydrate $C_0$ of length $\Lambda$ containing $N_w^{\mathrm{cell}}$ water molecules per period $c$ ($N_w^{\mathrm{cell}} = 6$ for ice XVII), the one-dimensional spreading pressure $\Pi_{\mathrm{1D}}$ is defined in the thermodynamic limit $\Lambda \to \infty$ as
+\begin{equation}
+  \beta \Pi_{\mathrm{1D}}(T, \zeta) = \lim_{\Lambda \to \infty} \frac{1}{\Lambda} \ln \Xi(\Lambda; T, \zeta).
+  \label{eq:spreading_pi}
+\end{equation}
+Guest occupancy lowers the water chemical potential by the negative spreading pressure multiplied by the channel length per water molecule, $c/N_w^{\mathrm{cell}}$:
+\begin{equation}
+  \Delta\mu_w^{\mathrm{occ}}(T, f) = -\frac{R T c}{N_w^{\mathrm{cell}}} \beta \Pi_{\mathrm{1D}}(T, f),
+  \label{eq:dmu_occ}
+\end{equation}
+where $R$ is the gas constant. From the Gibbs--Duhem relation, the linear density $\rho_{\mathrm{1D}}$ [$\text{\AA}^{-1}$] and guest-to-water stoichiometric ratio $r = N_g/N_w$ satisfy
+\begin{equation}
+  \rho_{\mathrm{1D}} = \frac{\partial (\beta \Pi_{\mathrm{1D}})}{\partial (\ln \zeta)}, \qquad
+  r = \frac{c}{N_w^{\mathrm{cell}}} \rho_{\mathrm{1D}} = -\frac{\partial \Delta\mu_w^{\mathrm{occ}}}{\partial (R T \ln f)}.
+  \label{eq:gibbs_duhem}
+\end{equation}
+Adding the empty-framework reference chemical potential difference relative to liquid water, $\Delta\mu_w^{\mathrm{empty}}(T, P)$, gives the relative grand potential of $C_0$:
+\begin{equation}
+  \omega^{C_0}(T, P; f) = \Delta\mu_w^{\mathrm{empty}}(T, P) + \Delta\mu_w^{\mathrm{occ}}(T, f).
+  \label{eq:omega_c0}
+\end{equation}
+
+\subsection{Method A: Continuous Grand-Isobaric Transfer Operator}
+\label{sec:method_a}
+
+Method~A assumes that $N$ guests maintain strict single-file order $z_1 < z_2 < \dots < z_N$ and interact only with their nearest neighbors via $u(\mathbf{r}_i, \mathbf{r}_{i+1})$. We Laplace-transform the canonical-length grand partition function $\Xi(\Lambda)$ to define the grand-isobaric partition function $\Delta(\Pi_{\mathrm{1D}})$:
+\begin{equation}
+  \Delta(\Pi_{\mathrm{1D}}) = \int_0^\infty e^{-\beta \Pi_{\mathrm{1D}} \Lambda} \Xi(\Lambda) \, d\Lambda.
+  \label{eq:laplace}
+\end{equation}
+Because $\Xi(\Lambda) \sim e^{\beta \Pi_{\mathrm{1D}}^* \Lambda}$ as $\Lambda \to \infty$, the physical spreading pressure $\Pi_{\mathrm{1D}}^*$ is given by the rightmost pole of $\Delta(\Pi_{\mathrm{1D}})$. Writing the axial separation as $\Delta z_i = z_{i+1} - z_i > 0$ and the reduced coordinate inside one period as $\mathbf{q} = (\mathbf{r}_\perp, \tilde{z})$ with $\tilde{z} = z \bmod c \in [0, c)$, the Laplace-transformed integral factors into the geometric series $\sum_{N=0}^\infty \mathcal{K}^N$ of a continuous integral operator $\mathcal{K}(\Pi_{\mathrm{1D}})$. Divergence of this series yields the implicit eigenvalue condition
+\begin{equation}
+  \lambda_{\max}\!\left[\mathcal{K}(\Pi_{\mathrm{1D}})\right] = 1,
+  \label{eq:eig_cond}
+\end{equation}
+with operator kernel
+\begin{equation}
+  K(\mathbf{q}, \mathbf{q}'; \Pi_{\mathrm{1D}})
+  = \zeta_{\mathrm{3D}} e^{-\beta w(\mathbf{q})}
+  \sum_{m=0}^{\infty} \Theta(m c + \tilde{z}' - \tilde{z})
+  \exp\!\left[-\beta \Pi_{\mathrm{1D}}(m c + \tilde{z}' - \tilde{z})
+  - \beta u(\mathbf{r}_\perp, \mathbf{r}_\perp', m c + \tilde{z}' - \tilde{z})\right],
+  \label{eq:kernel_a}
+\end{equation}
+where $\Theta$ is the Heaviside step function and $m$ counts the number of full periods separating consecutive guests. Physically, Eq.~\eqref{eq:kernel_a} multiplies the single-body Boltzmann weight $\zeta_{\mathrm{3D}} e^{-\beta w(\mathbf{q})}$ at $\mathbf{q}$ by the distance penalty $e^{-\beta \Pi_{\mathrm{1D}}\Delta z}$ and pair Boltzmann factor $e^{-\beta u}$ for placing the next molecule at $\Delta z = m c + \tilde{z}' - \tilde{z} > 0$, summed over all forward periods.
+
+Four implementation details ensure accuracy and efficiency:
+\begin{enumerate}
+  \item \textbf{Analytical tail and sub-cell integrals}: Beyond the pair cutoff $r_{\mathrm{cut}}$ ($m \ge M_c$), $u = 0$ and the infinite sum evaluates in closed form as a geometric series. For constant or step-function potentials in the one-dimensional ideal-gas and Tonks-rod benchmarks, the exponential integral within each axial bin is evaluated analytically to eliminate trapezoidal error and achieve machine precision.
+  \item \textbf{$3_2$ screw-symmetry reduction}: Ice XVII (space group $P3_2$) is invariant under a $c/3$ axial translation combined with a $240^\circ$ ($-120^\circ$) rotation. Restricting $\tilde{z} \in [0, c/3)$ and rotating $\mathbf{r}_\perp'$ by integer multiples of $120^\circ$ per sub-period reduces the basis size by a factor of $3$ and the dense matrix-construction cost by roughly a factor of $9$.
+  \item \textbf{Biorthogonal linear density}: Using the right and left eigenvectors $\boldsymbol{\psi}_R$ and $\boldsymbol{\psi}_L$ at $\lambda_{\max} = 1$, the mean spacing $\langle \Delta z \rangle$ and linear density $\rho_{\mathrm{1D}} = 1/\langle \Delta z \rangle$ follow without numerical differentiation:
+  \begin{equation}
+    \langle \Delta z \rangle = \frac{\boldsymbol{\psi}_L^\mathsf{T} \left(-\partial \mathcal{K} / \partial (\beta \Pi_{\mathrm{1D}})\right) \boldsymbol{\psi}_R}{\boldsymbol{\psi}_L^\mathsf{T} \boldsymbol{\psi}_R}.
+    \label{eq:mean_dz}
+  \end{equation}
+  \item \textbf{First-order next-nearest-neighbor (NNN) corrections}: From the stationary distribution $\pi_i = \psi_{L,i}\psi_{R,i}/(\boldsymbol{\psi}_L^\mathsf{T}\boldsymbol{\psi}_R)$ and the one-step transition probabilities $P_{ij}^{(m)} = K_{ij}^{(m)}(\Pi_{\mathrm{1D}}^*)\psi_{R,j}/\psi_{R,i}$, we evaluate the leading spreading-pressure shift due to non-nearest-neighbor pair interactions $u_{\mathrm{NNN}}$ using both linear Bogoliubov and Mayer-function forms:
+  \begin{align}
+    \Delta(\beta\Pi_{\mathrm{1D}})^{\mathrm{lin}}
+    &= -\rho_{\mathrm{1D}} \sum_{i,j,l,m_1,m_2} \pi_i P_{ij}^{(m_1)} P_{jl}^{(m_2)} \beta u_{\mathrm{NNN}}(i, l; m_1 + m_2), \label{eq:nnn_lin} \\
+    \Delta(\beta\Pi_{\mathrm{1D}})^{\mathrm{Mayer}}
+    &= \rho_{\mathrm{1D}} \sum_{i,j,l,m_1,m_2} \pi_i P_{ij}^{(m_1)} P_{jl}^{(m_2)} \left(e^{-\beta u_{\mathrm{NNN}}(i, l; m_1 + m_2)} - 1\right). \label{eq:nnn_may}
+  \end{align}
+  During phase-diagram construction, we fit a spline to $\Delta\mu_w^{\mathrm{occ}}(\ln f)$ including the Mayer NNN correction and evaluate $r = -d\Delta\mu_w^{\mathrm{occ}}/d(RT\ln f)$ analytically from the spline derivative to enforce exact Gibbs--Duhem consistency.
+\end{enumerate}
+
+One-dimensional benchmarks discretize the period with $N_z$ uniform midpoint bins. Production three-dimensional ice XVII calculations divide the screw-reduced sub-period $c/3$ into $N_z = 8$ slices, discretize the transverse plane on a square grid of spacing $h_{xy} = 0.25\,\text{\AA}$, and retain only accessible nodes satisfying $w(\mathbf{r}_\perp, \tilde{z}) - w_{\min} \le \Delta w_{\mathrm{cut}} = 10\kB T$ (yielding 311 basis states at 273.15~K and 312 states at 275.0~K for the baseline $C_0$ lattice).
+
+\subsection{Method B: Pruned Micro-Slice Transfer Matrix}
+\label{sec:method_b}
+
+Whereas Method~A is exact for nearest-neighbor interactions, dense hydrogen packing at high pressure places next-nearest neighbors inside the cutoff $r_{\mathrm{cut}} = 2.5\sigma_{\mathrm{H_2}} = 7.395\,\text{\AA}$. Method~B is an independent formulation designed to include all multi-neighbor pair interactions within $r_{\mathrm{cut}}$ without truncation.
+
+We partition one period $c$ into $N_{\mathrm{slice}}$ thin slices of width $h_z = c/N_{\mathrm{slice}}$. When $h_z$ is well below the molecular hard-core diameter, each slice accommodates at most one guest molecule. A molecule in slice $t$ can interact with guests occupying up to $k_{\mathrm{hist}} = \lfloor r_{\mathrm{cut}}/h_z \rfloor$ preceding slices. Defining the transfer state as the admissible occupancy history over the preceding $k_{\mathrm{hist}}$ slices yields an exact transfer matrix $\mathbf{T}_{\mathrm{slab}}$ containing every pair interaction inside $r_{\mathrm{cut}}$.
+
+Enumerating all $2^{k_{\mathrm{hist}}}$ binary histories grows exponentially, so we prune unphysical states using local repulsion. In ice XVII, the $120^\circ$ helical twist means that two molecules separated by only $1.51\,\text{\AA}$ axially can have a three-dimensional chord distance of $2.06\,\text{\AA}$ and a pair energy below the pruning threshold $u_{\mathrm{prune}}$. Therefore, we prune histories individually for each slice $t$ and transverse substate pair $(\nu, \nu')$ by requiring $\beta u < u_{\mathrm{prune}}$, rather than applying a single axial hard-core exclusion.
+
+We compare two representations of the transverse distribution within each slice:
+\begin{itemize}
+  \item \textbf{Substate partitioning}: Each slice's transverse plane is partitioned into $N_{\mathrm{sub}}$ representative substates whose transitions are tracked explicitly. The single-centroid case ($N_{\mathrm{sub}} = 1$, denoted \code{1c}) misses high-pressure outward radial displacement, whereas $N_{\mathrm{sub}} = 3$ (\code{3sub}) captures transverse displacement correlations.
+  \item \textbf{One-body Boltzmann averaging} (\code{1b}): Keeping $N_{\mathrm{sub}} = 1$ per slice, we pre-average the pair Boltzmann factor $e^{-\beta u}$ between slices separated by $d$ indices over the one-body transverse weights $g_p^{(t)} = h_{xy}^2 e^{-\beta w(\mathbf{r}_{\perp,p}, z_t)}$:
+  \begin{equation}
+    \bar{b}_{t, t-d} = \frac{\sum_{p \in t}\sum_{q \in t-d} g_p^{(t)} g_q^{(t-d)} e^{-\beta u(\mathbf{r}_p, \mathbf{r}_q; d h_z)}}{\left(\sum_{p \in t} g_p^{(t)}\right)\left(\sum_{q \in t-d} g_q^{(t-d)}\right)}.
+    \label{eq:b1b_avg}
+  \end{equation}
+  This retains the transverse spread while keeping the state space compact.
+\end{itemize}
+
+Production Method~B calculations use $N_{\mathrm{slice}} = 16$ and $u_{\mathrm{prune}} = 40$ for the baseline $C_0$ lattice (with the same transverse quadrature parameters $h_{xy} = 0.25\,\text{\AA}$ and $\Delta w_{\mathrm{cut}} = 10\kB T$ as Method~A), and $N_{\mathrm{slice}} = 12$ and $u_{\mathrm{prune}} = 20$ for the wider expanded $C_0$ lattice to prevent state-space growth. Forward log-rescaled power iteration over the periodic sequence of slice operators $\mathbf{T}_t$ yields $\beta\Pi_{\mathrm{1D}} = (\ln\lambda_{\max})/c$, and the corresponding backward eigenvector provides $\rho_{\mathrm{1D}}$ directly from slice occupancy probabilities.
+
+\subsection{Independent Reference Calculations: 1D/3D GCMC and Thermodynamic Integration}
+\label{sec:gcmc}
+
+To validate both transfer-matrix solvers without circularity, we implemented independent periodic GCMC simulations in one and three dimensions. Pair interactions within the cutoff are evaluated under the minimum-image convention during insertion, deletion, and displacement moves. Three-dimensional GCMC replicates the ice XVII channel over 6 periods, running 35{,}000 equilibration and 180{,}000 production steps at 273.15~K, and 40{,}000 equilibration and 200{,}000 production steps at high fugacities (250.0, 275.0, and 300.0~K). Statistical uncertainties are computed as block-averaged standard errors (SE). To obtain an independent spreading pressure $\beta\Pi_{\mathrm{1D}}(f_{\max})$ at 273.15~K and $f_{\max} = 2000\,\mathrm{MPa}$, we performed thermodynamic integration (TI) from the exact Henry-law limit at $f_{\min} = 1.0\,\mathrm{MPa}$ using 10-point logarithmic Gauss--Legendre quadrature (20{,}000 equilibration and 80{,}000 production steps per node).
+
+\subsection{Ice XVII Host Lattice, Potential Field, and Force Field}
+\label{sec:host_field}
+
+For the ice XVII ($C_0$) coordinates, we used the \code{c0te} crystal structure (space group $P3_2$, $N_w^{\mathrm{cell}} = 6$, $a = 6.177\,\text{\AA}$, $c = 6.054\,\text{\AA}$, density $0.8972\,\mathrm{g/cm^3}$, reference molar volume $v_0 = 20.0786\,\mathrm{cm^3/mol}$) compiled by Teeratchanan and Hermann~\cite{Teeratchanan2015} and distributed in GenIce and GenIce3~\cite{Matsumoto2018,Matsumoto2026GenIce3}; we refer to this as the \textbf{baseline $C_0$ lattice}. To assess sensitivity to lattice spacing, we also constructed an \textbf{expanded $C_0$ lattice} by mapping the same fractional coordinates onto the empty ice XVII cell constants reported by del Rosso et al.~\cite{delRosso2016} ($a = 6.33\,\text{\AA}$, $c = 6.06\,\text{\AA}$, density $0.8536\,\mathrm{g/cm^3}$, molar volume $v_0 = 21.1196\,\mathrm{cm^3/mol}$).
+
+All intermolecular interactions use classical rigid-host, spherical-guest LJ potentials: TIP4P/Ice oxygen parameters for water~\cite{Abascal2005} ($\sigma_{\mathrm{OO}} = 3.1668\,\text{\AA}$, $\varepsilon_{\mathrm{OO}} = 0.88211\,\mathrm{kJ/mol}$), the single-site Michels model for $\mathrm{H_2}$~\cite{Michels1960} ($\sigma_{\mathrm{HH}} = 2.958\,\text{\AA}$, $\varepsilon_{\mathrm{HH}}/\kB = 36.7\,\mathrm{K}$, $\varepsilon_{\mathrm{HH}} = 0.30514\,\mathrm{kJ/mol}$), and Lorentz--Berthelot combining rules ($\sigma_{\mathrm{OH}} = 3.0624\,\text{\AA}$, $\varepsilon_{\mathrm{OH}} = 0.51881\,\mathrm{kJ/mol}$). Host--guest LJ interactions are truncated at $15.0\,\text{\AA}$ with an isotropic continuum tail correction. Hydrogen quadrupole electrostatics, proton-disorder electrostatic fluctuations, host thermal vibrations, and guest-induced lattice relaxation are excluded. Guest--guest interactions use a cut-and-shifted LJ potential with cutoff $r_{\mathrm{cut,gg}} = 2.5\sigma_{\mathrm{HH}} = 7.395\,\text{\AA}$; we quantify the tail truncation error by comparing against $3.5\sigma_{\mathrm{HH}}$ ($10.353\,\text{\AA}$).
+
+The three-dimensional host potential field $w(\mathbf{r}_\perp, z)$ is decomposed into $\Phi_{12}$ and $\Phi_6$ components and interpolated using tricubic B-splines on nonlinear effective-distance fields~\cite{Matsumoto2026C} ($h_{xy}^{\mathrm{grid}} = 0.10\,\text{\AA}$, $N_z^{\mathrm{grid}} = 60$, transverse half-width $2.3\,\text{\AA}$). Crucially, applying an endpoint-matched periodic spline (period $N_z^{\mathrm{grid}} - 1$) to a non-duplicated periodic grid of $N_z^{\mathrm{grid}}$ nodes introduces errors up to $6.08\,\mathrm{kJ/mol}$ near $z \to c$. Using exact grid-periodic wrapping (period $N_z^{\mathrm{grid}}$) with three periodic padding layers at each axial boundary removes this artifact.
+
+\subsection{Structure II Multi-Occupancy, Empty-Lattice References, and Equations of State}
+\label{sec:sii_eos}
+
+For the competing sII hydrate, we evaluated the canonical configurational free energies $f_n^{(j)}(T)$ of $5^{12}$ small cages ($n = 1\text{--}3$) and $5^{12}6^4$ large cages ($n = 1\text{--}6$) directly from atomistic three-dimensional potential fields (grid spacing $0.10\,\text{\AA}$) using field-guided sequential importance sampling (SIS)~\cite{Matsumoto2026C,MatsumotoVdwp}. Specifically, $n = 1, 2$ are exact via three-dimensional fast Fourier transform (FFT) convolution; $n = 3$ in $5^{12}$ uses 8{,}192 particles, 4 iterations, and 6 Markov chain Monte Carlo (MCMC) sweeps; and $n = 3\text{--}6$ in $5^{12}6^4$ use 16{,}384 particles, 8 iterations, and 8 sweeps. Because water partial charges do not interact with the neutral, spherically symmetric single-site LJ $\mathrm{H_2}$ model, sII and $C_0$ share the identical Hamiltonian. Our baseline uses a \textbf{contracted sII lattice} matched to the experimental molar volume of hydrogen sII hydrate ($v_0 = 22.15\,\mathrm{cm^3/mol}$, $a = 17.0976\,\text{\AA}$)~\cite{Lokshin2004}, and we compare this against the uncontracted empty TIP4P/Ice sII lattice ($v_0 = 23.0399\,\mathrm{cm^3/mol}$).
+
+Pure normal-$\mathrm{H_2}$ fugacities $f_{\mathrm{pure}}(T, P)$ are computed from the NIST Leachman et al.~\cite{Leachman2009} Helmholtz equation of state (EOS) via CoolProp 8.1.0~\cite{Bell2014} (maximum relative error $6.384 \times 10^{-16}$ against the 42-point benchmark table of Ref.~\cite{Matsumoto2026C}). Normal $\mathrm{H_2}$ is strongly nonideal at high pressure: at 275.0~K, hydrostatic pressures $P = 100$, 500, and 1000~MPa correspond to $f = 196.8$~MPa ($\phi = 1.97$), 13{,}380~MPa ($\phi = 26.8$), and 453{,}005~MPa ($\phi = 453$), respectively. The liquid-water volume integral $\int_0^P v_{L_w}(P')\,dP'$ uses IAPWS-95~\cite{Wagner2002}. For the standalone 275.0~K run, 119 of 152 pressure points are evaluated directly and the remainder use a Tait equation fitted over 0--650~MPa ($v_0 = 18.01639\,\mathrm{cm^3/mol}$, $C_{\mathrm{Tait}} = 0.120259$, $B_{\mathrm{Tait}} = 230.416\,\mathrm{MPa}$, RMS error $3.943 \times 10^{-3}\,\mathrm{cm^3/mol}$). For the 11-temperature sweep over 250.0--300.0~K (5~K steps), we invert density--temperature calls to access the compressed liquid branch directly up to 1538--1853~MPa across all temperatures, including below the triple point (at 275.0~K and $P \le 1000$~MPa, the hydrogen fugacity agrees identically and the water $PV$ integral matches within $9.36 \times 10^{-7}\,\mathrm{kJ/mol}$). We neglect gas dissolution in liquid water and water vapor in the gas phase ($a_w = 1$), exclude high-pressure pure-water ices (III, V, and VI) because TIP4P/Ice does not reproduce their exact experimental boundaries, and include hexagonal ice $\mathrm{I_h}$ ($v_0 = 19.6523\,\mathrm{cm^3/mol}$) below 273.15~K.
+
+All solid frameworks ($\mathrm{I_h}$, sII, and $C_0$) assume zero thermal expansion over 250.0--300.0~K and share a Murnaghan EOS with typical ice/clathrate compressibility ($K_0 = 9.0\,\mathrm{GPa}$, $K' = 4.0$); an incompressible limit ($K_0 = \infty$) is tested for comparison. Empty sII uses the Parrish--Prausnitz~\cite{Parrish1972} values relative to ice $\mathrm{I_h}$: $\Delta\mu_0^{\mathrm{sII}} = 0.8838\,\mathrm{kJ/mol}$ and $\Delta h_0^{\mathrm{sII}} = 0.808\,\mathrm{kJ/mol}$. Assuming the same heat-capacity difference $\Delta C_p^{\beta-L}$~\cite{Parrish1972} for empty $C_0$, we do \emph{not} fit the empty-$C_0$ reference to the experimental sII$\to C_0$ transition pressure; instead, we adopt baseline values consistent with the mW ice XVII minus CS-II empty-lattice energy difference ($\approx +0.68\,\mathrm{kJ/mol}$)~\cite{Matsumoto2026F}: $\Delta\mu_0^{C_0} = 1.58\,\mathrm{kJ/mol}$ ($\Delta\mu_0^{C_0} - \Delta\mu_0^{\mathrm{sII}} = +0.696\,\mathrm{kJ/mol}$) and $\Delta h_0^{C_0} = 1.49\,\mathrm{kJ/mol}$ ($0.808 + 0.68\,\mathrm{kJ/mol}$). Sensitivity sweeps vary $\Delta\mu_0^{C_0} - \Delta\mu_0^{\mathrm{sII}}$ across $+0.40$, $+0.70$, and $+1.00\,\mathrm{kJ/mol}$ and $\Delta h_0^{C_0}$ across 1.00, 1.49, and 2.00~$\mathrm{kJ/mol}$.
+
+%======================================================================
+\section{Results}
+\label{sec:results}
+%======================================================================
+
+\subsection{Validation on One-Dimensional Benchmark Systems}
+\label{sec:res_1d}
+
+Before addressing three-dimensional crystals, we verified Method~A and Method~B against exact analytical results and independent one-dimensional GCMC/TI simulations on periodic test channels ($c = 6.05\,\text{\AA}$, $\sigma = 2.96\,\text{\AA}$). Table~\ref{tab:1d_val} summarizes the benchmarks.
+
+\begin{table}[ht]
+  \centering
+  \caption{Comparison of Method~A, Method~B, analytical solutions, and independent GCMC/TI references for one-dimensional periodic test channels ($c = 6.05\,\text{\AA}$, $\sigma = 2.96\,\text{\AA}$). Values in parentheses for Method~B list $N_{\mathrm{slice}}$ and the pruned state count.}
+  \label{tab:1d_val}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\textwidth}{@{}
+    >{\raggedright\arraybackslash}p{2.9cm}
+    >{\raggedright\arraybackslash}p{4.1cm}
+    >{\raggedright\arraybackslash}p{3.1cm}
+    >{\raggedright\arraybackslash}p{2.7cm}
+    >{\raggedright\arraybackslash}X @{}}
+    \toprule
+    Test case & Exact / GCMC or TI ref. & Method~A\newline ($\beta\Pi_{\mathrm{1D}}$ [$\text{\AA}^{-1}$]) & Method~B\newline ($\beta\Pi_{\mathrm{1D}}$ [$\text{\AA}^{-1}$]) & Notes \\
+    \midrule
+    Ideal gas\newline ($\zeta_{\mathrm{1D}} = 0.25$) & $0.25000000$ & $0.25000000$\newline (error $0$) & $0.24805104$\newline (96, 0.78\%) & B converges as $O(h_z)$ (1 per slice) \\
+    \addlinespace[3pt]
+    Tonks hard rods\newline ($\zeta_{\mathrm{1D}} = 1.2$) & $0.38450235$ & $0.38450235$\newline ($N_z=128$, $5.8\times 10^{-16}$) & $0.38434798$\newline (48, 24 states, 0.040\%) & A reaches machine precision \\
+    \addlinespace[3pt]
+    Periodic ideal gas\newline ($V_0 = 1.2$) & $0.27874512$ & $0.27876303$\newline ($N_z=64$, $6.4\times 10^{-5}$) & $0.27316404$\newline (64, 2.0\%) & A converges strictly as $O(N_z^{-2})$ \\
+    \addlinespace[3pt]
+    Periodic LJ NN\newline ($r_{\mathrm{cut}}=1.5\sigma$, $\zeta_{\mathrm{1D}}=0.6$) & TI: $0.30186\pm 0.00105$\newline GCMC: $\rho_{\mathrm{1D}}=0.16218\pm 0.00038$ & $0.301464$\newline ($\rho_{\mathrm{1D}}=0.161995$) & $0.301474$\newline (32, 90 states) & A vs B rel. diff.\newline $3.24\times 10^{-5}$ \\
+    \addlinespace[3pt]
+    Periodic LJ NNN\newline ($r_{\mathrm{cut}}=2.5\sigma$, $\zeta_{\mathrm{1D}}=3.5$) & TI: $0.68312\pm 0.00183$\newline GCMC: $\rho_{\mathrm{1D}}=0.24214\pm 0.00099$ & NN: $0.681347$\newline +lin.: $0.682155$\newline +Mayer: $0.682161$ & $0.682009$\newline (24, 385 states) & NNN cuts gap by $4.54\times$\newline (Mayer: $4.36\times$) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+With analytical tail and sub-cell integrals, Method~A reproduces the ideal-gas spreading pressure with zero error and the Tonks hard-rod result at $N_z = 128$ to relative error $5.77 \times 10^{-16}$. For the periodic cosine ideal gas, the Heaviside discontinuity at $z' = z$ yields exact $O(N_z^{-2})$ convergence (error drops by a factor of $4.00$ whenever $N_z$ doubles). Method~B shows an $O(h_z)$ single-slice occupancy bias for ideal gases, but becomes highly accurate once the LJ repulsive core prevents double occupancy within a slice. For nearest-neighbor LJ interactions ($r_{\mathrm{cut}} = 1.5\sigma$), Method~A and Method~B ($N_{\mathrm{slice}} = 32$, 90 states) agree to relative difference $3.24 \times 10^{-5}$, and both linear densities lie within $0.5\,\mathrm{SE}$ of GCMC. When next-nearest neighbors contribute ($r_{\mathrm{cut}} = 2.5\sigma$), adding the first-order NNN correction reduces the discrepancy between Method~A and Method~B (385 states) by a factor of $4.54$ (linear) or $4.36$ (Mayer), while Method~B lies within $0.61\,\mathrm{SE}$ of TI and $1.69\,\mathrm{SE}$ of GCMC. Finite-difference derivatives $d(\beta\Pi_{\mathrm{1D}})/d(\ln\zeta_{\mathrm{1D}})$ agree with the eigenvector-derived $\rho_{\mathrm{1D}}$ to relative error below $10^{-7}$ for both solvers.
+
+\subsection{Three-Dimensional Ice XVII Potential Field and Single-File Ordering}
+\label{sec:res_field}
+
+The baseline $C_0$ lattice satisfies exact $3_2$ screw symmetry with atomic-position errors below $10^{-12}\,\text{\AA}$ and exact LJ energy invariance below $10^{-10}\,\mathrm{kJ/mol}$. Over accessible regions ($E < 5\,\mathrm{kJ/mol}$), the grid-periodic (period $N_z^{\mathrm{grid}}$) tricubic B-spline field achieves an RMS error of $1.99 \times 10^{-4}\,\mathrm{kJ/mol}$ (maximum error $5.57 \times 10^{-4}\,\mathrm{kJ/mol}$), roughly 470 times smaller than the endpoint-matched periodic spline (period $N_z^{\mathrm{grid}}-1$, RMS error $9.32 \times 10^{-2}\,\mathrm{kJ/mol}$). Screw-reduced ($c/3$) and full-pitch ($c$) Method~A calculations agree to relative difference below $10^{-4}$ at $h_{xy} = 0.25\,\text{\AA}$ (the small residual reflects the fact that a square grid is not $120^\circ$ rotationally invariant).
+
+The potential minimum inside the ice XVII channel is $w_{\min} = -6.20\,\mathrm{kJ/mol}$ at radius $r_\perp \approx 0.92\,\text{\AA}$, with a weak axial corrugation of about $0.19\,\mathrm{kJ/mol}$. Evaluating the maximum cross-sectional span of the accessible region ($w - w_{\min} < 10\kB T$) across 12 slices spanning $c/3$ gives $1.91\,\text{\AA}$ at 273.15~K ($1.88\,\text{\AA}$ at the representative slice $z = 0.50\,\text{\AA}$) and $1.96\,\text{\AA}$ at 300.0~K for the baseline $C_0$ lattice, and $2.12\,\text{\AA}$ (273.15~K) and $2.16\,\text{\AA}$ (300.0~K) for the expanded $C_0$ lattice. All values remain well below the hydrogen diameter $\sigma_{\mathrm{HH}} = 2.958\,\text{\AA}$, confirming strict single-file ordering across all studied temperatures and both lattices.
+
+\subsection{Hydrogen Occupancy Free Energy and High-Pressure Outward Radial Shift}
+\label{sec:res_3d}
+
+Table~\ref{tab:3d_val} compares Method~A, Method~B, and independent three-dimensional GCMC along the 273.15~K isotherm of the baseline $C_0$ lattice (Henry constant $K_H = 6.1489\,\text{\AA}^2$).
+
+\begin{table}[ht]
+  \centering
+  \caption{Comparison of occupancy-induced water chemical potential lowering $\Delta\mu_w^{\mathrm{occ}}$ [kJ/mol], stoichiometric ratio $r$, and mean radial position $\langle r_\perp \rangle$ [\AA] for the baseline $C_0$ lattice at $T = 273.15\,\mathrm{K}$. Real pressures $P$ are converted from $f$ via the Leachman EOS~\cite{Leachman2009}. Method~B labels denote single centroid (\code{1c}), one-body Boltzmann average (\code{1b}), and three-substate partitioning (\code{3sub}).}
+  \label{tab:3d_val}
+  \small
+  \setlength{\tabcolsep}{1.5pt}
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabular}{@{}rrrrrrrrr@{}}
+    \toprule
+    \begin{tabular}[c]{@{}r@{}}$f$\\{}[MPa]\end{tabular} &
+    \begin{tabular}[c]{@{}r@{}}$P$\\{}[MPa]\end{tabular} &
+    \begin{tabular}[c]{@{}r@{}}A-3D\\($\Delta\mu_w^{\mathrm{occ}}$)\end{tabular} &
+    \begin{tabular}[c]{@{}r@{}}A-3D+NNN\\($\Delta\mu_w^{\mathrm{occ}}$)\end{tabular} &
+    \begin{tabular}[c]{@{}r@{}}B-3D\\(\code{1c})\end{tabular} &
+    \begin{tabular}[c]{@{}r@{}}B-3D\\(\code{1b})\end{tabular} &
+    \begin{tabular}[c]{@{}r@{}}B-3D\\(\code{3sub})\end{tabular} &
+    \begin{tabular}[c]{@{}r@{}}$r$\\(A-3D / GCMC)\end{tabular} &
+    \begin{tabular}[c]{@{}r@{}}$\langle r_\perp \rangle$ [\AA]\\(A-3D / GCMC)\end{tabular} \\
+    \midrule
+    10 & 9.4 & $-0.0363$ & $-0.0363$ & $-0.0362$ & $-0.0363$ & $-0.0363$ & $0.0155$ / --- & $0.967$ / --- \\
+    50 & 38.8 & $-0.1631$ & $-0.1631$ & $-0.1628$ & $-0.1631$ & $-0.1630$ & $0.0632$ / $0.0638 \pm 0.0010$ & $0.971$ / $0.970$ \\
+    200 & 100.7 & $-0.4933$ & $-0.4937$ & $-0.4906$ & $-0.4934$ & $-0.4925$ & $0.1527$ / $0.1550 \pm 0.0025$ & $0.981$ / $0.978$ \\
+    500 & 162.9 & $-0.8821$ & $-0.8836$ & $-0.8744$ & $-0.8825$ & $-0.8801$ & $0.2201$ / --- & $0.993$ / --- \\
+    1000 & 220.2 & $-1.2648$ & $-1.2680$ & $-1.2499$ & $-1.2652$ & $-1.2612$ & $0.2649$ / $0.2678 \pm 0.0020$ & $1.005$ / $1.007$ \\
+    2000 & 285.1 & $-1.7123$ & $-1.7177$ & $-1.6858$ & $-1.7121$ & $-1.7059$ & $0.3023$ / $0.3080 \pm 0.0017$ & $1.019$ / $1.016$ \\
+    5000 & 381.7 & $-2.3843$ & $-2.3935$ & $-2.3342$ & $-2.3814$ & $-2.3721$ & $0.3419$ / $0.3388 \pm 0.0025$ & $1.040$ / $1.036$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+At $f = 2000\,\mathrm{MPa}$ ($P \approx 285\,\mathrm{MPa}$), independent three-dimensional GCMC-TI yields a value of $\Delta\mu_w^{\mathrm{occ}} = -1.7191 \pm 0.0153\,\mathrm{kJ/mol}$. Method~A-3D (+NNN Mayer) gives $-1.7177\,\mathrm{kJ/mol}$ (deviation $0.0014\,\mathrm{kJ/mol}$, $0.09\,\mathrm{SE}$), Method~B-3D (\code{1b}) gives $-1.7121\,\mathrm{kJ/mol}$ ($0.46\,\mathrm{SE}$), and Method~B-3D (\code{3sub}, 16{,}020 states) gives $-1.7059\,\mathrm{kJ/mol}$ ($0.86\,\mathrm{SE}$). By contrast, the single-centroid approximation (\code{1c}) yields $-1.6858\,\mathrm{kJ/mol}$ and systematically underestimates binding at high pressure because it suppresses the outward radial shift of $\mathrm{H_2}$ into the outer helical groove wall. Indeed, $\langle r_\perp \rangle$ increases from $0.967\,\text{\AA}$ to $1.040\,\text{\AA}$ ($+0.073\,\text{\AA}$) between $f = 10$ and $5000\,\mathrm{MPa}$ ($P \approx 9.4\text{--}382\,\mathrm{MPa}$) at 273.15~K (GCMC: $0.970$ to $1.036\,\text{\AA}$), and from $0.9658\,\text{\AA}$ to $1.1633\,\text{\AA}$ ($+0.1976\,\text{\AA}$, approximately $0.198\,\text{\AA}$) across $f = 1\text{--}620{,}613\,\mathrm{MPa}$ ($P = 1.0\text{--}1050\,\mathrm{MPa}$) at 275.0~K.
+
+In high-fugacity verification at 275.0~K (baseline $C_0$ lattice), the Gibbs--Duhem spline derivative $r_{\mathrm{GD,NNN}}$ from Method~A-3D (+NNN Mayer) agrees closely with GCMC: $0.3678$ vs $0.3621 \pm 0.0024$ ($+2.34\,\mathrm{SE}$) at $f = 10{,}000\,\mathrm{MPa}$ ($P \approx 464\,\mathrm{MPa}$), $0.4278$ vs $0.4283 \pm 0.0023$ ($-0.24\,\mathrm{SE}$) at $f = 100{,}000\,\mathrm{MPa}$ ($P \approx 771\,\mathrm{MPa}$), and $0.4551$ vs $0.4539 \pm 0.0048$ ($+0.26\,\mathrm{SE}$) at $f = 400{,}000\,\mathrm{MPa}$ ($P \approx 980\,\mathrm{MPa}$, where the GCMC insertion acceptance drops to $8.7 \times 10^{-4}$). Because \code{1b} uses a fixed one-body radial average ($0.966$--$0.968\,\text{\AA}$), it gives a slightly lower loading $r = 0.4434$ ($-2.17\,\mathrm{SE}$) at $f = 400{,}000\,\mathrm{MPa}$. Expanding the host to the expanded $C_0$ lattice ($a = 6.33\,\text{\AA}$, $c = 6.06\,\text{\AA}$) deepens $\Delta\mu_w^{\mathrm{occ}}$ at 273.15~K by $-0.146\,\mathrm{kJ/mol}$ at $f = 200\,\mathrm{MPa}$ and by $-0.290\,\mathrm{kJ/mol}$ at $f = 2000\,\mathrm{MPa}$ ($P \approx 285\,\mathrm{MPa}$).
+
+\subsection{\texorpdfstring{Isothermal $P$--$x$ and $P$--$r$ Phase Diagrams at 275.0 K}{Isothermal P--x and P--r Phase Diagrams at 275.0 K}}
+\label{sec:res_275}
+
+Figure~\ref{fig:px_275} shows the 275.0~K phase diagram obtained by coupling the contracted sII lattice ($v_0 = 22.15\,\mathrm{cm^3/mol}$) and the baseline $C_0$ lattice ($\Delta\mu_0^{C_0} = 1.58\,\mathrm{kJ/mol}$, $\Delta h_0^{C_0} = 1.49\,\mathrm{kJ/mol}$, $K_0 = 9.0\,\mathrm{GPa}$) on the unified grand-potential convex hull.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{fig_h2_px_275K.pdf}
+  \caption{Isothermal phase diagrams of the $\mathrm{H_2\text{--}H_2O}$ system at $T = 275.0\,\mathrm{K}$ (excluding pure-water freezing and the $C_1$ phase). (a)~$P$--$x$ phase diagram for the baseline model (contracted sII and baseline $C_0$ with Method~A-3D+NNN). Shaded blue and red bands mark the nonstoichiometric single-phase fields of sII and $C_0$, and dashed horizontal lines denote the three-phase invariants ($L_w + \mathrm{sII} + F$: 245~MPa; $\mathrm{sII} + C_0 + F$: 540~MPa; $C_0 + L_w + \mathrm{sII}$: 552~MPa). (b)~Comparison of single-phase regions plotted against stoichiometry $r = \mathrm{H_2/H_2O}$: shaded baseline (A-3D+NNN), dotted black curves (Method~B-3D \code{1b} on baseline $C_0$), and dash-dotted green curves (expanded $C_0$ lattice). (c)~Mean guest occupancies along the pure-$\mathrm{H_2}$ fugacity curve $f = f_{\mathrm{pure}}(P)$: sII small cage $\langle n_{12} \rangle$ (dashed), sII large cage $\langle n_{16} \rangle$ (solid blue), and $C_0$ guests per full pitch of 6 water molecules $n_{\mathrm{pitch}}$ (solid red). The three vertical dotted lines mark the invariant pressures in panel~(a).}
+  \label{fig:px_275}
+\end{figure}
+
+The baseline calculation captures the full phase sequence $L_w \leftrightarrow \mathrm{sII} \leftrightarrow C_0 \leftrightarrow F$. Table~\ref{tab:inv_275} lists the three-phase invariant pressures, coexisting compositions, and sensitivity analyses.
+
+\begin{table}[ht]
+  \centering
+  \caption{Three-phase invariant pressures and sensitivity analysis for the 275.0~K $P$--$x$ phase diagram. Baseline parameters are $\Delta h_0^{C_0} = 1.49\,\mathrm{kJ/mol}$ and $K_0 = 9.0\,\mathrm{GPa}$; comparison rows list only the modified setting.}
+  \label{tab:inv_275}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\textwidth}{@{}
+    >{\raggedright\arraybackslash}p{4.1cm}
+    >{\raggedleft\arraybackslash}p{2.3cm}
+    >{\raggedleft\arraybackslash}p{2.9cm}
+    >{\raggedleft\arraybackslash}p{3.0cm}
+    >{\raggedright\arraybackslash}X @{}}
+    \toprule
+    Model condition & $L_w + \mathrm{sII} + F$\newline [MPa] & $\mathrm{sII} + C_0 + F$\newline [MPa] & $C_0 + L_w + \mathrm{sII}$\newline [MPa] & Notes \\
+    \midrule
+    \textbf{Baseline} (contracted sII + baseline $C_0$, A-3D+NNN) & \textbf{244.8}\newline ($x_{\mathrm{sII}} = 0.207$) & \textbf{540.3}\newline ($x$: $0.247\text{--}0.279$) & \textbf{551.5}\newline ($x$: $0$, $0.245$, $0.276$) & $\mathrm{sII}+C_0$ band\newline $11.2\,\mathrm{MPa}$ \\
+    \addlinespace[2pt]
+    Method~B-3D (\code{1b}, baseline $C_0$) & $244.8$ & $549.8$\newline ($+1.74\%$) & $560.3$\newline ($+1.58\%$) & A vs B within\newline $1.8\%$ \\
+    \addlinespace[2pt]
+    Expanded $C_0$ ($a=6.33\,\text{\AA}$) & $244.8$ & $601.0$ & $622.0$ & Band $21.0\,\mathrm{MPa}$ \\
+    \addlinespace[2pt]
+    Uncontracted sII\newline ($v_0 = 23.04\,\mathrm{cm^3/mol}$) & Absent & Absent & ($L_w+C_0+F$:\newline $480.0$) & sII min. $\omega^{\mathrm{sII}}$\newline $+0.0924\,\mathrm{kJ/mol}$ \\
+    \addlinespace[2pt]
+    Incompressible ($K_0 = \infty$) & Absent & Absent & ($L_w+C_0+F$:\newline $584.5$) & Compressibility stabilizes hydrates \\
+    \addlinespace[2pt]
+    $\Delta\mu_0^{C_0}-\Delta\mu_0^{\mathrm{sII}}=+0.40\,\mathrm{kJ/mol}$ & $244.8$ & $440.4$ & $448.4$ & Slope $\approx 335\,\mathrm{MPa/(kJ/mol)}$ \\
+    $\Delta\mu_0^{C_0}-\Delta\mu_0^{\mathrm{sII}}=+0.70\,\mathrm{kJ/mol}$ & $244.8$ & $541.6$ & $552.8$ & Matches baseline ($+0.696$) \\
+    $\Delta\mu_0^{C_0}-\Delta\mu_0^{\mathrm{sII}}=+1.00\,\mathrm{kJ/mol}$ & $244.8$ & $641.5$ & $654.6$ & Linear shift to higher $P$ \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+At the $\mathrm{sII} + C_0 + F$ invariant (540.3~MPa), the hydrogen mole fraction jumps discontinuously from $x = 0.247$ ($r = 0.328$) to $x = 0.279$ ($r = 0.386$), forming an 11.2~MPa-wide $\mathrm{sII} + C_0$ two-phase band ($\Delta x \approx +0.031$) extending to $C_0 + L_w + \mathrm{sII}$ (551.5~MPa). Method~A-3D (+NNN) and Method~B-3D (\code{1b}) agree within $1.74\%$ at $\mathrm{sII} + C_0 + F$ and $1.58\%$ at $C_0 + L_w + \mathrm{sII}$. Across the sII stability window (244.8--540.3~MPa), mean cage occupancies are $\langle n_{12} \rangle = 0.98\text{--}1.00$ and $\langle n_{16} \rangle = 2.48\text{--}3.58$ ($r = 0.261\text{--}0.328$). For $C_0$, $r$ increases from $0.386$ at 540.3~MPa to $0.458$ at 1000~MPa (expanded $C_0$: $0.420$ to $0.481$).
+
+When the uncontracted empty TIP4P/Ice sII volume ($v_0 = 23.04\,\mathrm{cm^3/mol}$) is used instead, the sII grand potential reaches a minimum of $+0.0924\,\mathrm{kJ/mol}$ near 410~MPa without falling below liquid water, leaving only a direct $L_w + C_0 + F$ transition at 480.0~MPa. Similarly, an incompressible framework ($K_0 = \infty$) removes the sII stability window and produces only $L_w + C_0 + F$ at 584.5~MPa. Both sII lattice contraction upon hydrogen loading and framework compressibility therefore control the phase-diagram topology.
+
+\subsection{\texorpdfstring{$P$--$T$ and Three-Dimensional $(r, T, P)$ Phase Diagrams over 250.0--300.0 K}{P--T and Three-Dimensional (r, T, P) Phase Diagrams over 250.0--300.0 K}}
+\label{sec:res_ptx}
+
+Because the transfer-matrix calculation finishes an entire isotherm in minutes, we swept 11 temperatures from 250.0 to 300.0~K in 5~K steps using the exact same baseline parameters as Section~\ref{sec:res_275} plus hexagonal ice $\mathrm{I_h}$ (Figure~\ref{fig:ptx_250_300} and Table~\ref{tab:pt_250_300}). Note that the 250.0~K ice $\mathrm{I_h}$ melting pressure (211.7~MPa) sits just above the experimental $\mathrm{I_h\text{--}III\text{--}}L_w$ triple point ($\approx 251\,\mathrm{K}, 210\,\mathrm{MPa}$); high-pressure pure-water ices (III, V, and VI) are excluded as described in Section~\ref{sec:sii_eos}.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{fig_h2_ptx_250_300K.pdf}
+  \caption{Phase diagrams of the $\mathrm{H_2\text{--}H_2O}$ system over $T = 250.0\text{--}300.0\,\mathrm{K}$ (excluding high-pressure ices III/V/VI and $C_1$). (a)~$P$--$T$ phase diagram showing four excess-hydrogen two-phase regions ($\mathrm{I_h}+F$, $L_w+F$, $\mathrm{sII}+F$, $C_0+F$), the $\mathrm{I_h}\text{--}L_w$ melting curve (teal), the sII dissociation curve (blue), the excess-$\mathrm{H_2}$ $C_0$ boundary (solid red), the water-rich $L_w+\mathrm{sII}+C_0$ boundary (dashed dark red), the $\mathrm{sII}+C_0$ coexistence band (shaded pink), the $\Delta h_0^{C_0} = 1.00\text{--}2.00\,\mathrm{kJ/mol}$ sensitivity band (hatched), and Method~B-3D (\code{1b}) anchor points at 250.0, 275.0, and 300.0~K (open circles). Quadruple points $Q_1$ (263.6~K, 103.3~MPa; $\mathrm{I_h}+L_w+\mathrm{sII}+F$) and $Q_2$ (283.6~K, 549.2~MPa; $L_w+\mathrm{sII}+C_0+F$) are labeled. (b)~Stacked isothermal slices of the single-phase sII (blue) and $C_0$ (red) stability domains in $(r, T, P)$ space, with gray $\mathrm{sII}+C_0$ tie lines and the $\mathrm{I_h}\text{--}L_w$ contour on the sII sheet (teal).}
+  \label{fig:ptx_250_300}
+\end{figure}
+
+\begin{table}[ht]
+  \centering
+  \caption{Ice $\mathrm{I_h}$ melting pressure $P_{\mathrm{melt}}$ and primary three-phase invariant pressures at representative temperatures from 250.0 to 300.0~K ($\Delta\mu_0^{C_0} = 1.58\,\mathrm{kJ/mol}$, $\Delta h_0^{C_0} = 1.49\,\mathrm{kJ/mol}$, Method~A-3D+NNN).}
+  \label{tab:pt_250_300}
+  \small
+  \setlength{\tabcolsep}{8pt}
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabular}{@{} r r >{\raggedright\arraybackslash}p{5.5cm} @{}}
+    \toprule
+    $T$ [K] & $P_{\mathrm{melt}}(\mathrm{I_h}\text{--}L_w)$ [MPa] & Primary three-phase invariants [MPa] \\
+    \midrule
+    $250.0$ & $211.7$ & $\mathrm{I_h}+\mathrm{sII}+F$: $93.7$\newline $\mathrm{I_h}+L_w+\mathrm{sII}$: $211.7$\newline $\mathrm{sII}+C_0+F$: $507.0$\newline $C_0+L_w+\mathrm{sII}$: $551.3$ \\
+    \addlinespace[3pt]
+    $260.0$ & $135.7$ & $\mathrm{I_h}+\mathrm{sII}+F$: $100.3$\newline $\mathrm{I_h}+L_w+\mathrm{sII}$: $135.7$\newline $\mathrm{sII}+C_0+F$: $518.2$\newline $C_0+L_w+\mathrm{sII}$: $549.9$ \\
+    \addlinespace[3pt]
+    $265.0$ & $91.0$ & $\mathrm{I_h}+L_w+F$: $91.0$\newline $L_w+\mathrm{sII}+F$: $113.3$\newline $\mathrm{sII}+C_0+F$: $526.7$\newline $C_0+L_w+\mathrm{sII}$: $551.9$ \\
+    \addlinespace[3pt]
+    $270.0$ & $39.0$ & $\mathrm{I_h}+L_w+F$: $39.0$\newline $L_w+\mathrm{sII}+F$: $166.2$\newline $\mathrm{sII}+C_0+F$: $532.2$\newline $C_0+L_w+\mathrm{sII}$: $549.7$ \\
+    \addlinespace[3pt]
+    $275.0$ & --- & $L_w+\mathrm{sII}+F$: $244.8$\newline $\mathrm{sII}+C_0+F$: $540.3$\newline $C_0+L_w+\mathrm{sII}$: $551.5$ \\
+    \addlinespace[3pt]
+    $280.0$ & --- & $L_w+\mathrm{sII}+F$: $371.8$\newline $\mathrm{sII}+C_0+F$: $545.5$\newline $C_0+L_w+\mathrm{sII}$: $550.4$ \\
+    \addlinespace[3pt]
+    $285.0$ & --- & $L_w+C_0+F$: $561.1$ \\
+    \addlinespace[3pt]
+    $300.0$ & --- & $L_w+C_0+F$: $689.9$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Two quadruple points appear over 250.0--300.0~K. At the lower point $Q_1$ ($\mathrm{I_h} + L_w + \mathrm{sII} + F$: 263.6~K, 103.3~MPa), melting of ice $\mathrm{I_h}$ into liquid water sharply increases the slope of the sII dissociation curve. At the upper point $Q_2$ ($L_w + \mathrm{sII} + C_0 + F$: 283.6~K, 549.2~MPa), the $\mathrm{sII} + C_0$ two-phase band (44.3~MPa wide at 250.0~K) pinches off and sII reaches its thermal limit. Above $Q_2$, liquid water transforms directly into $C_0$ (from 561.1~MPa at 285.0~K to 689.9~MPa at 300.0~K).
+
+Endpoint checks at $f = 50{,}000\,\mathrm{MPa}$ confirm agreement between $r_{\mathrm{GD,NNN}}$ and independent three-dimensional GCMC: $0.4146$ vs $0.4190 \pm 0.0048$ ($-0.92\,\mathrm{SE}$) at 250.0~K ($P \approx 621\,\mathrm{MPa}$), and $0.4101$ vs $0.4091 \pm 0.0046$ ($+0.20\,\mathrm{SE}$) at 300.0~K ($P \approx 725\,\mathrm{MPa}$). Differences between Method~A-3D (+NNN) and Method~B-3D (\code{1b}) invariant pressures remain below $2\%$ everywhere: $1.90\%$ ($\mathrm{sII}+C_0+F$) and $1.26\%$ ($C_0+L_w+\mathrm{sII}$) at 250.0~K, $1.74\%$ and $1.58\%$ at 275.0~K, and $1.91\%$ ($L_w+C_0+F$) at 300.0~K. Varying $\Delta h_0^{C_0}$ across 1.00, 1.49, and 2.00~$\mathrm{kJ/mol}$ decreases the mean slope $dP/dT$ of the $\mathrm{sII} + C_0 + F$ boundary (250.0--280.0~K) monotonically from $+1.87$ to $+1.28$ to $+0.68\,\mathrm{MPa/K}$.
+
+\subsection{Numerical Consistency, Error Propagation, and Computational Performance}
+\label{sec:res_perf}
+
+We evaluated three sources of numerical uncertainty. First, pairing the NNN-corrected $C_0$ chemical potential with nearest-neighbor-only $r$ in an early prototype left a Gibbs--Duhem relative error up to $5.73 \times 10^{-3}$; switching to the analytical spline derivative reduced the maximum relative error to $7.19 \times 10^{-10}$. Second, perturbing the sII large-cage SIS free energies ($n = 3\text{--}6$, standard errors $0.035$, $0.056$, $0.565$, and $1.199\,\mathrm{kJ/mol}$) by $\pm 2\,\mathrm{SE}$ shifted the invariant pressures by at most $1.66\,\mathrm{MPa}$ ($L_w+\mathrm{sII}+F$), $2.05\,\mathrm{MPa}$ ($\mathrm{sII}+C_0+F$), and $1.99\,\mathrm{MPa}$ ($C_0+L_w+\mathrm{sII}$). Third, increasing the $C_0$ guest--guest LJ cutoff from $2.5\sigma_{\mathrm{HH}}$ ($7.395\,\text{\AA}$) to $3.5\sigma_{\mathrm{HH}}$ ($10.353\,\text{\AA}$) changed $\Delta\mu_w^{\mathrm{occ}}$ by only $-0.00235\,\mathrm{kJ/mol}$ ($0.137\%$) at $f = 2000\,\mathrm{MPa}$ ($P \approx 286\,\mathrm{MPa}$) and $-0.00335\,\mathrm{kJ/mol}$ ($0.094\%$) at $f = 20{,}000\,\mathrm{MPa}$ ($P \approx 551\,\mathrm{MPa}$).
+
+Table~\ref{tab:bench} reports Method~A-3D grid-convergence and wall-clock speed benchmarks measured in the same Python/NumPy environment. At $T = 275.0\,\mathrm{K}$ and $f = 20{,}000\,\mathrm{MPa}$ ($P \approx 551\,\mathrm{MPa}$), refining the Method~A-3D basis from the production setting of 312 states ($N_z = 8, h_{xy} = 0.25\,\text{\AA}$) to 711 states ($N_z = 12, h_{xy} = 0.20\,\text{\AA}$) shifts $\Delta\mu_w^{\mathrm{occ}}$ by only $0.000094\,\mathrm{kJ/mol}$ ($0.0026\%$) and $r$ by $0.000013$, while increasing runtime by a factor of $11$ ($3.84\,\mathrm{s}$ to $43.69\,\mathrm{s}$) due to $O(N^3)$ dense eigensolves; 312 states therefore balance accuracy and speed. Relative to a 12-node three-dimensional GCMC-TI free-energy evaluation (estimated $\approx 118.4\,\mathrm{s}$), Method~A-3D ($4.08\,\mathrm{s}$) is roughly $29\times$ faster and Method~B-3D \code{1b} ($0.96\,\mathrm{s}$) is roughly $123\times$ faster. Because the transfer-matrix runtime is noise-free and independent of pressure, the entire 10-new-temperature batch (sII multi-occupancy, 36-point $C_0$ isotherms, and endpoint checks) completed in $587.3\,\mathrm{s}$ (9~min~48~s) on 6 parallel CPU cores.
+
+\begin{table}[ht]
+  \centering
+  \caption{Wall-clock speed and Method~A-3D grid-convergence benchmarks measured in the same Python/NumPy environment.}
+  \label{tab:bench}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\textwidth}{@{}
+    >{\raggedright\arraybackslash}p{4.3cm}
+    >{\raggedright\arraybackslash}p{3.6cm}
+    >{\raggedright\arraybackslash}X
+    >{\raggedleft\arraybackslash}p{3.1cm} @{}}
+    \toprule
+    Condition / target & Method (states) & Main output / diff. & Wall time \\
+    \midrule
+    1D LJ NN ($r_{\mathrm{cut}}=1.5\sigma$) & Method A / B (90) & $\beta\Pi_{\mathrm{1D}}$ rel. diff. $3.24\times 10^{-5}$ & $15.1\,\mathrm{ms}$ / $3.1\,\mathrm{ms}$ \\
+    1D LJ NN (1 pt, $r$ only) & 1D GCMC & $\rho_{\mathrm{1D}}=0.16218\pm 0.00038\,\text{\AA}^{-1}$ & $4.89\,\mathrm{s}$ \\
+    1D LJ NNN ($r_{\mathrm{cut}}=2.5\sigma$) & Method A / B (385) & Linear NNN cuts gap $4.54\times$ & $11.9\,\mathrm{ms}$ / $4.7\,\mathrm{ms}$ \\
+    1D LJ NNN (1 pt, $r$ only) & 1D GCMC & $\rho_{\mathrm{1D}}=0.24214\pm 0.00099\,\text{\AA}^{-1}$ & $4.99\,\mathrm{s}$ \\
+    \addlinespace[2pt]
+    3D baseline $C_0$ (275.0~K)\newline $f=20{,}000, P\approx 551\,\mathrm{MPa}$ & A-3D (165)\newline ($N_z=6, h_{xy}=0.30$) & $\Delta\mu_w^{\mathrm{occ}}=-3.559209\,\mathrm{kJ/mol}$ & $0.62\,\mathrm{s}$ \\
+    3D baseline $C_0$ (275.0~K)\newline $f=20{,}000, P\approx 551\,\mathrm{MPa}$ & A-3D (312)\newline ($N_z=8, h_{xy}=0.25$) & $\Delta\mu_w^{\mathrm{occ}}=-3.558652\,\mathrm{kJ/mol}$\newline (baseline) & $3.84\,\mathrm{s}$ \\
+    3D baseline $C_0$ (275.0~K)\newline $f=20{,}000, P\approx 551\,\mathrm{MPa}$ & A-3D (711)\newline ($N_z=12, h_{xy}=0.20$) & $\Delta\mu_w^{\mathrm{occ}}=-3.558558\,\mathrm{kJ/mol}$\newline (diff. $0.0026\%$) & $43.69\,\mathrm{s}$ \\
+    \addlinespace[2pt]
+    3D baseline $C_0$ (275.0~K)\newline $f=20{,}000, P\approx 551\,\mathrm{MPa}$ & A-3D (312) /\newline B-3D \code{1b} (25,350) & Simultaneous $\Delta\mu_w^{\mathrm{occ}}$ and $r$ & $4.08\,\mathrm{s}$ / $0.96\,\mathrm{s}$ \\
+    3D baseline $C_0$ (275.0~K)\newline $f=20{,}000, P\approx 551\,\mathrm{MPa}$ & 3D GCMC\newline (1 pt, 200k steps, $r$) & $r=0.3884\pm 0.0040$\newline (acc. $0.42\%$) & $9.87\,\mathrm{s}$\newline (TI est. $\approx 118.4\,\mathrm{s}$) \\
+    \addlinespace[2pt]
+    10-new-$T$ batch\newline (250.0--300.0~K) & sII + 36-pt A-3D +\newline endpoint checks (6 CPUs) & Full 11-$T$ $P$--$T$--$r$ dataset & $587.3\,\mathrm{s}$ \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+%======================================================================
+\section{Discussion}
+\label{sec:discussion}
+%======================================================================
+
+\subsection{Comparison with Experimental Data}
+\label{sec:disc_exp}
+
+Table~\ref{tab:exp_cmp} compares our calculated phase-diagram observables at 275.0~K with reported experimental values.
+
+\begin{table}[ht]
+  \centering
+  \caption{Comparison between calculated observables at $T = 275.0\,\mathrm{K}$ and reported experimental data.}
+  \label{tab:exp_cmp}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\textwidth}{@{}
+    >{\raggedright\arraybackslash}p{3.0cm}
+    >{\raggedright\arraybackslash}p{3.7cm}
+    >{\raggedright\arraybackslash}p{3.8cm}
+    >{\raggedright\arraybackslash}p{2.5cm}
+    >{\raggedright\arraybackslash}X @{}}
+    \toprule
+    Observable & Experiment & Baseline $C_0$ & Expanded $C_0$ & Assessment \\
+    \midrule
+    $L_w+\mathrm{sII}+F$\newline (273--275~K) & $\approx 200\text{--}250\,\mathrm{MPa}$~\cite{Dyadin1999,Mao2002,Lokshin2004,Efimchenko2011} & $244.8\,\mathrm{MPa}$ & $244.8\,\mathrm{MPa}$ & Quantitative match \\
+    \addlinespace[3pt]
+    sII occupancies\newline and $r$ & $\langle n_{12}\rangle \approx 1.0$, $\langle n_{16}\rangle = 2\text{--}4$\newline $r = 0.235\text{--}0.353$~\cite{Lokshin2004} & $\langle n_{12}\rangle = 0.98\text{--}1.00$, $\langle n_{16}\rangle = 2.48\text{--}3.58$\newline $r = 0.261\text{--}0.328$ & $r=0.261\text{--}0.336$ & Quantitative match across sII window \\
+    \addlinespace[3pt]
+    $\mathrm{sII}\to C_0$\newline transition $P$ & $\approx 350\text{--}400\,\mathrm{MPa}$~\cite{Efimchenko2011,Strobel2016,delRosso2016} & $540.3\,\mathrm{MPa}$ ($\Delta\mu_0^{C_0-\mathrm{sII}}=+0.70$)\newline $440.4\,\mathrm{MPa}$ ($+0.40$) & $601.0\,\mathrm{MPa}$ & $+140\text{--}190\,\mathrm{MPa}$ high at baseline \\
+    \addlinespace[3pt]
+    $C_0$ stoichiometry $r$ & Nominal limit $r \le 0.50$~\cite{Strobel2016,delRosso2016} & $0.386\text{--}0.458$\newline (540--1000~MPa) & $0.420\text{--}0.481$\newline (601--1000~MPa) & Consistent below $0.50$ \\
+    \addlinespace[3pt]
+    $\mathrm{sII}+C_0$\newline coexistence width & Unresolved (excess-$\mathrm{H_2}$ runs) & $11.2\,\mathrm{MPa}$\newline ($\Delta x = +0.031$) & $21.0\,\mathrm{MPa}$ & Testable prediction \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Using the self-consistent contracted sII molar volume ($v_0 = 22.15\,\mathrm{cm^3/mol}$), the model quantitatively reproduces both the $L_w + \mathrm{sII} + F$ dissociation pressure (244.8~MPa) and the small- and large-cage occupancies across the entire sII stability window, confirming the accuracy of the atomistic zero-dimensional multi-occupancy calculation.
+
+For the $\mathrm{sII} \to C_0$ transition, the baseline prediction (540.3~MPa) lies 140--190~MPa above the experimental range (350--400~MPa). Because the transition pressure shifts nearly linearly with $\Delta\mu_0^{C_0} - \Delta\mu_0^{\mathrm{sII}}$ at a slope of roughly $335\,\mathrm{MPa/(kJ/mol)}$ (Table~\ref{tab:inv_275}), this offset corresponds to an effective free-energy difference of about $0.4\text{--}0.5\,\mathrm{kJ/mol}$. Because the empty-$C_0$ reference was not fitted to experiment, this residual combines contributions from empty-framework reference uncertainty, $\mathrm{H_2}$ quadrupole electrostatics, proton-disorder electrostatic fluctuations, and $\mathrm{H_2}$ nuclear quantum effects (zero-point energy).
+
+The calculated $C_0$ hydrogen stoichiometry increases continuously up to $0.458$ (baseline) and $0.481$ (expanded) at 1000~MPa while staying below the nominal ideal limit $r = 0.50$ (one $\mathrm{H_2}$ per two water molecules). This dense packing is enabled by the outward radial shift into the helical groove wall described in Section~\ref{sec:res_3d}. By treating both water-rich and excess-hydrogen equilibria on the same grand-potential convex hull, our calculation also predicts a finite $\mathrm{sII} + C_0$ two-phase coexistence band (11.2--21.0~MPa wide, $\Delta x \approx +0.031$) that can be tested in composition-controlled high-pressure experiments.
+
+The 250.0--300.0~K $P$--$T$ phase diagram (Figure~\ref{fig:ptx_250_300}) highlights the differing thermal stability of zero-dimensional sII and one-dimensional $C_0$. Below $Q_1$ (263.6~K, 103.3~MPa), sII coexists with hexagonal ice $\mathrm{I_h}$; above $Q_2$ (283.6~K, 549.2~MPa), the entropic and volumetric advantage of densely filled $C_0$ dominates and liquid water transforms directly to $C_0$. Reported experiments place the $L_w + \mathrm{sII} + C_0 + F$ invariant near 274--280~K and 350--360~MPa~\cite{Efimchenko2011,Strobel2016}. Thus, our predicted temperature $Q_2$ (283.6~K) lies within a few kelvin of experiment, while the pressure shows the same $\approx 0.4\text{--}0.5\,\mathrm{kJ/mol}$ upward offset. Because the $\mathrm{sII} + C_0 + F$ slope $dP/dT$ depends strongly on $\Delta h_0^{C_0}$ ($+0.68$ to $+1.87\,\mathrm{MPa/K}$ over $1.00\text{--}2.00\,\mathrm{kJ/mol}$), refining both empty-framework references and nuclear quantum corrections is essential for quantitative determination of $Q_2$.
+
+\subsection{Complementarity, Computational Efficiency, and Limitations}
+\label{sec:disc_comp}
+
+Method~A (continuous grand-isobaric operator) and Method~B (pruned micro-slice matrix) are complementary. Method~A couples continuous axial and transverse coordinates directly, capturing high-pressure outward radial displacement accurately even at $f = 400{,}000\,\mathrm{MPa}$ ($P \approx 980\,\mathrm{MPa}$ at 275.0~K, within $0.26\,\mathrm{SE}$ of GCMC). Method~B (\code{1b}) exhibits a modest bias at extreme pressure ($-2.17\,\mathrm{SE}$) due to its fixed one-body radial average, but includes all multi-neighbor pair interactions within $r_{\mathrm{cut}}$ without truncation and serves as a millisecond verification tool in one-dimensional benchmarks.
+
+In terms of computational efficiency, the classical \code{vdwp} framework combining zero-dimensional cage integration with the one-dimensional transfer-matrix solver \code{vdwp.channel} outperforms existing simulation approaches by orders of magnitude. As shown in Table~\ref{tab:bench}, evaluating both occupancy free energy and guest loading at a single condition in ice XVII requires $0.96\,\mathrm{s}$ with Method~B-3D (\code{1b}) and $3.84\text{--}4.08\,\mathrm{s}$ with Method~A-3D, which is 29--123$\times$ faster than three-dimensional GCMC-TI on the identical potential (estimated $\approx 118.4\,\mathrm{s}$ for 12 quadrature points). Moreover, transfer-matrix evaluations carry zero statistical noise and maintain constant runtime even at $P \approx 980\,\mathrm{MPa}$, where GCMC insertion acceptance drops to $8.7 \times 10^{-4}$. Consequently, the entire 11-temperature (250.0--300.0~K, 5--1000~MPa) three-dimensional $(r, T, P)$ phase diagram and sensitivity analysis completed in $587.3\,\mathrm{s}$ (9~min~48~s) on 6 commodity CPU cores. By contrast, although DFT is powerful for electronic structure and fixed-composition $0\,\mathrm{K}$ stability~\cite{Teeratchanan2015}, sweeping continuously varying nonstoichiometric compositions and many-body free energies at finite temperature by \textit{ab initio} molecular dynamics or thermodynamic integration across a 136-water sII unit cell and multi-period $C_0$ supercells demands vastly larger computing resources. A practical complementary workflow is therefore to use DFT or machine-learning potentials to supply accurate empty-framework reference energies ($\Delta\mu_0, \Delta h_0$) and intermolecular potentials, and to feed them into \code{vdwp} to map full finite-temperature $(P, T, x)$ phase diagrams and uncertainty bands in minutes.
+
+Both transfer-matrix methods share three limitations. First, they require strict single-file ordering; although satisfied for $\mathrm{H_2}$ in ice XVII (accessible span $1.91\text{--}2.16\,\text{\AA} < \sigma_{\mathrm{HH}} = 2.958\,\text{\AA}$), they do not apply to wider channels or smaller guests that can pass one another. Second, the ice XVII lattice is held rigid here, yet Table~\ref{tab:inv_275} shows that expanding from the baseline lattice ($a = 6.177\,\text{\AA}$) to the expanded lattice ($a = 6.33\,\text{\AA}$) shifts the $\mathrm{sII} \to C_0$ transition pressure by roughly 61~MPa, highlighting the importance of guest-induced swelling and anisotropic elasticity. Third, because $\mathrm{H_2}$ is light, nuclear quantum effects can be appreciable even at 275~K in both sII cages and narrow $C_0$ channels; consistent quantum corrections (such as Feynman--Hibbs effective potentials or two-dimensional transverse quantum eigenstates) should be applied simultaneously to both phases in future work.
+
+%======================================================================
+\section{Conclusions}
+\label{sec:conclusion}
+%======================================================================
+
+We formulated and implemented in \code{vdwp.channel} two independent transfer-matrix methods (continuous grand-isobaric transfer operator and pruned micro-slice transfer matrix) to evaluate the classical guest occupancy free energy of continuous one-dimensional channel hydrates. Both methods agree accurately with one-dimensional analytical benchmarks and independent one- and three-dimensional GCMC/TI simulations, capturing strict single-file ordering and a $+0.198\,\text{\AA}$ outward radial shift of $\mathrm{H_2}$ in the $3_2$ helical channels of ice XVII under compression.
+
+Integrating these one-dimensional channel calculations with multi-occupancy zero-dimensional sII cage integration on a single grand-potential convex hull produced the 275.0~K $P$--$x$ phase diagram and the 250.0--300.0~K $P$--$T$ and three-dimensional $(r, T, P)$ phase diagrams. The framework computes noise-free occupancy free energies in roughly 1--4~s per state and completes the entire 11-temperature $(r, T, P)$ phase diagram in under 10~min ($587.3\,\mathrm{s}$) on 6 CPU cores. The baseline model quantitatively reproduces the 275.0~K $L_w + \mathrm{sII} + F$ dissociation pressure (244.8~MPa) and sII cage occupancies, identifies quadruple points $Q_1$ (263.6~K, 103.3~MPa) and $Q_2$ (283.6~K, 549.2~MPa), and exhibits agreement within $1.91\%$ between Method~A-3D and Method~B-3D across all invariant pressures at 250.0, 275.0, and 300.0~K. The baseline $\mathrm{sII} \to C_0$ transition lies 140--190~MPa above experiment, with sensitivities of approximately $335\,\mathrm{MPa/(kJ/mol)}$ to empty-$C_0$ reference free energy and $+0.68$ to $+1.87\,\mathrm{MPa/K}$ in $dP/dT$ to $\Delta h_0^{C_0}$.
+
+Key directions for future work are (1)~incorporating nuclear quantum effects consistently across both zero-dimensional sII cages and one-dimensional $C_0$ channels, (2)~adding $\mathrm{H_2}$ quadrupole electrostatics, proton disorder, and anisotropic lattice elasticity to refine the $\mathrm{sII} \to C_0$ transition pressure, and (3)~extending the unified convex hull to include higher-pressure filled ices such as $C_1$ (filled ice II).
+
+%======================================================================
+\section*{Data, Code, and Agent-Native Research Artifact Availability}
+%======================================================================
+
+The transfer-matrix and GCMC solvers are implemented under the MIT License in the \code{vdwp.channel} subpackage of the open-source Python library \code{vdwp} (\url{https://github.com/vitroid/vdwp}, commit SHA \nolinkurl{7eedccda1727553af1dfe7535202dd26f906d3d3}, modules under \code{vdwp/channel/} and tests in \code{tests/test\_channel.py}), with no changes to the existing core \code{vdwp} modules. All reproduction scripts, datasets, plotting routines, and synchronized manuscripts (\nolinkurl{manuscript/M2026M.tex}, \nolinkurl{manuscript/M2026M.pdf}, \nolinkurl{manuscript/M2026M-ja.tex}, \nolinkurl{manuscript/M2026M-ja.pdf}) are organized as a dual-licensed (MIT / CC-BY-4.0) \textbf{Agent-Native Research Artifact} (\code{M2026M}, \url{https://github.com/vitroid/M2026M}; Software Heritage permanent archive of tag \code{v1.0}: \href{https://archive.softwareheritage.org/swh:1:rel:a0551ded24b3a56ec35e448add09434c833b2cc4}{\nolinkurl{swh:1:rel:a0551ded24b3a56ec35e448add09434c833b2cc4}}, archived commit \nolinkurl{swh:1:rev:e987f88e331128a0350af49ab1cacdfa37d7c7e1}). The repository provides an AI-agent entry point (\code{AGENTS.md}), a crawler/RAG index (\code{llms.txt}), machine-readable assumptions, claims, and non-claims (\code{claims.yaml}), automated claim and code-vs-manuscript sync tests (\code{tests/test\_claims.py}), an exploration and peer-review log (\code{EXPLORATION.md}), citation metadata (\code{CITATION.cff}, \code{codemeta.json}), an open peer-review Issue template (\code{.github/ISSUE\_TEMPLATE/peer-review.yml}), and a companion tutorial expanding Section~\ref{sec:toy} from $2 \times 2$ matrices (\code{manuscript/transfer-matrix-guide-ja.md}).
+
+%======================================================================
+\section*{Acknowledgments and Disclosure of Generative AI Use}
+%======================================================================
+
+This work was supported by JSPS KAKENHI (Grant No.~24K22187), the JSPS Program for Forming Japan's Peak Research Universities (J-PEAKS, Grant No.~JPJS00420230010), and computational resources provided by the Research Center for Computational Science, Okazaki, Japan (Project 26-IMS-C031). The author thanks Hideki Tanaka for insightful discussions on clathrate hydrate thermodynamics and phase diagrams. During the preparation of this study and manuscript, the author collaborated with an AI coding and writing assistant (Google Gemini) for algorithm implementation, numerical verification and plotting scripts, literature verification, internal peer review, and drafting. The author led the physical formulation and problem design, verified all equations, numerical results, figures, and cited references, and takes full responsibility for the scientific content of this work. (Conflict-of-interest statement and ORCID to be confirmed prior to journal submission.)
+
+{\sloppy\raggedright
+\bibliographystyle{aipnum4-2}
+\bibliography{references}
+}
+
+\end{document}

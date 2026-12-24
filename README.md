@@ -7,7 +7,7 @@
 > **Title (JA):** 一次元チャンネル型ハイドレートのゲスト占有自由エネルギーに対する転送行列法の定式化と 250–300 K における水素–水系の圧力–温度–組成相図  
 > **Title (EN):** *Transfer-Matrix Formulation of One-Dimensional Channel Occupancy Free Energy and the 250–300 K $\mathrm{H_2\text{–}H_2O}$ Pressure–Temperature–Composition Phase Diagram*
 
-This repository is packaged as an **Agent-Native Research Artifact**: executable code, self-contained datasets, machine-readable scientific claims ([`claims.yaml`](claims.yaml)), automated verification tests ([`tests/test_claims.py`](tests/test_claims.py)), and an exploration/peer-review audit log ([`EXPLORATION.md`](EXPLORATION.md)) serve as the primary source of truth, synchronized with the Japanese LaTeX/PDF manuscript ([`manuscript/M2026M-ja.pdf`](manuscript/M2026M-ja.pdf)) and companion guide ([`manuscript/transfer-matrix-guide-ja.md`](manuscript/transfer-matrix-guide-ja.md)).
+This repository is packaged as an **Agent-Native Research Artifact**: executable code, self-contained datasets, machine-readable scientific claims ([`claims.yaml`](claims.yaml)), automated verification tests ([`tests/test_claims.py`](tests/test_claims.py)), and an exploration/peer-review audit log ([`EXPLORATION.md`](EXPLORATION.md)) serve as the primary source of truth, synchronized with the English and Japanese LaTeX/PDF manuscripts ([`manuscript/M2026M.pdf`](manuscript/M2026M.pdf), [`manuscript/M2026M-ja.pdf`](manuscript/M2026M-ja.pdf)) and companion guide ([`manuscript/transfer-matrix-guide-ja.md`](manuscript/transfer-matrix-guide-ja.md)).
 
 - **AI-Agent & Crawler Index**: [`llms.txt`](llms.txt) | [`AGENTS.md`](AGENTS.md) | [`claims.yaml`](claims.yaml)
 - **Pinned Companion Library**: [`vdwp`](https://github.com/vitroid/vdwp) (`vdwp.channel` & `vdwp.cage` v0.3.1, commit `7eedccda1727553af1dfe7535202dd26f906d3d3`)
@@ -34,7 +34,8 @@ This repository is packaged as an **Agent-Native Research Artifact**: executable
 | `scripts/` | Reproducible M1–M4 calculation, Phase 2B audit, and figure-generation scripts |
 | `data/` | Self-contained EOS tables, validation JSONs, and phase-diagram summaries |
 | `figures/` | Publication figures (`fig_h2_px_275K.{png,pdf}`, `fig_h2_ptx_250_300K.{png,pdf}`) |
-| `manuscript/M2026M-ja.{tex,pdf}` | Japanese LaTeX manuscript, BibTeX (`references.bib`), and compiled PDF |
+| `manuscript/M2026M.{tex,pdf}` | English LaTeX manuscript and compiled PDF (`references.bib` shared) |
+| `manuscript/M2026M-ja.{tex,pdf}` | Japanese LaTeX manuscript and compiled PDF |
 | `manuscript/channel-f-ja.md` | Synchronized Japanese Markdown manuscript |
 | `manuscript/transfer-matrix-guide-ja.md` | Beginner companion guide expanding Section 2.1 from $2 \times 2$ matrices |
 
@@ -47,7 +48,7 @@ uv run python -m unittest discover -s tests -v
 # 2. Reproduce benchmarks, figures, and Japanese PDF
 make bench-m1 bench-m2 bench-m3 bench-m4 audit-phase2b
 make figs
-make pdf-ja
+make pdf
 ```
 
 ## Open Peer Review
